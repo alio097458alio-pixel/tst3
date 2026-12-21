@@ -293,7 +293,17 @@ const LANG_LABEL = { ar:"عربي", en:"إنجليزي", fr:"فرنسي", es:"إ
 
 const st = m => OR[m?.status] !== undefined ? m.status : "soon";
 const D = t => { const d = new Date(t); return isNaN(d) ? null : d; };
-const cairoKey = d => d ? d.toLocaleDateString("en-CA", { timeZone:TZ }) : "";
+
+/* دالة cairoKey المضبوطة 100% لمنع ترحيل اليوم التالي */
+const cairoKey = d => {
+  if (!d) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(d);
+  const g = t => parts.find(p => p.type === t)?.value || "";
+  return `${g("year")}-${g("month")}-${g("day")}`;
+};
+
 const timeCairo = d => d ? d.toLocaleTimeString("ar-EG", { timeZone:TZ, hour:"numeric", minute:"2-digit" }) : "—";
 const dateCairo = d => d ? d.toLocaleDateString("ar-EG", { timeZone:TZ, weekday:"short", day:"numeric", month:"short" }) : "";
 const TITLE = document.title;
@@ -414,16 +424,20 @@ function srMap(f) {
   if (typeof t === "number" || /^\d+$/.test(String(t))) { t = +t; if (t < 1e12) t *= 1e3; }
   const d = new Date(t); if (isNaN(d)) return null;
 
-  let s = pk(f, "status.short", "status.long", "status", "state", "match_status");
-  if (s && typeof s === "object") s = s.short || s.long || s.name || "";
+  let s = pk(f, "status.short", "status.long", "status.type", "status", "state", "match_status");
+  if (s && typeof s === "object") s = s.short || s.long || s.type || s.name || "";
   s = String(s || "").trim().toLowerCase();
-  let status = "soon";
-  if (/^(ht|bt)$|half\s*time|استراحة/.test(s)) status = "ht";
-  else if (/^(pst|canc|abd|susp)$|postpon|cancel|abandon|suspend|مؤجل/.test(s)) status = "ppd";
-  else if (/^(ft|aet|pen)$|finish|ended|final|full|after|complete|انتهت/.test(s)) status = "done";
-  else if (/^(1h|2h|et|p|live)$|live|play|progress|extra|مباشر/.test(s)) status = "live";
 
   const minute = pk(f, "status.elapsed", "minute", "elapsed", "clock") || "";
+  const hasMinute = minute !== "" && !isNaN(parseInt(minute, 10));
+
+  let status = "soon";
+  if (/^(ht|bt)$|half\s*time|break|استراحة/.test(s)) status = "ht";
+  else if (/^(pst|canc|abd|susp|tbd)$|postpon|cancel|abandon|suspend|مؤجل/.test(s)) status = "ppd";
+  else if (/^(ft|aet|pen|awd|wo)$|finish|ended|final|full|after|complete|انتهت/.test(s)) status = "done";
+  else if (/^(1h|2h|et|p|live|inplay)$|live|play|progress|inprogress|started|1st|2nd|extra|مباشر/.test(s) || hasMinute) status = "live";
+  else if (Date.now() >= d.getTime() && Date.now() - d.getTime() < 2.2 * 36e5) status = "live";
+
   let sc = pk(f, "score");
   const hs = pk(f, "home_score", "score.home", "goals.home", "scores.home");
   const as = pk(f, "away_score", "score.away", "goals.away", "scores.away");
