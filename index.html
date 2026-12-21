@@ -335,20 +335,6 @@ addEventListener("error", e => {
   else if (i.classList.contains("logo") && !i.dataset.fb) { i.dataset.fb = 1; i.src = BALL; }
 }, true);
 
-const LEAGUE_IDS = new Map([
-  ["39","الدوري الإنجليزي الممتاز"],["140","الدوري الإسباني"],["135","الدوري الإيطالي"],
-  ["78","الدوري الألماني"],["61","الدوري الفرنسي"],["2","دوري أبطال أوروبا"],
-  ["3","الدوري الأوروبي"],["848","دوري المؤتمر الأوروبي"],["233","الدوري المصري الممتاز"],
-  ["307","دوري روشن السعودي"],["12","دوري أبطال أفريقيا"],["20","الكونفدرالية الأفريقية"],["17","دوري أبطال آسيا"]
-]);
-const TEAM_IDS = new Map([
-  ["1029","الأهلي"],["1040","الزمالك"],["1036","بيراميدز"],["1031","المصري"],
-  ["2932","الهلال"],["2939","النصر"],["2938","الاتحاد"],["2929","الأهلي السعودي"],
-  ["541","ريال مدريد"],["529","برشلونة"],["530","أتلتيكو مدريد"],
-  ["50","مانشستر سيتي"],["33","مانشستر يونايتد"],["40","ليفربول"],["42","أرسنال"],["49","تشيلسي"],["47","توتنهام"],
-  ["157","بايرن ميونخ"],["165","بوروسيا دورتموند"],["85","باريس سان جيرمان"],
-  ["496","يوفنتوس"],["505","إنتر ميلان"],["489","ميلان"],["492","نابولي"],["497","روما"]
-]);
 const AR = new Map((
   "Premier League=الدوري الإنجليزي الممتاز|La Liga=الدوري الإسباني|Serie A=الدوري الإيطالي|Bundesliga=الدوري الألماني|Ligue 1=الدوري الفرنسي|" +
   "UEFA Champions League=دوري أبطال أوروبا|Champions League=دوري أبطال أوروبا|UEFA Europa League=الدوري الأوروبي|Europa League=الدوري الأوروبي|" +
@@ -356,21 +342,24 @@ const AR = new Map((
   "Saudi Pro League=دوري روشن السعودي|CAF Champions League=دوري أبطال أفريقيا|CAF Confederation Cup=الكونفدرالية الأفريقية|" +
   "FA Cup=كأس الاتحاد الإنجليزي|EFL Cup=كأس الرابطة الإنجليزية|Carabao Cup=كأس الرابطة الإنجليزية|Copa del Rey=كأس ملك إسبانيا|" +
   "World Cup=كأس العالم|Africa Cup of Nations=كأس الأمم الأفريقية|AFC Champions League=دوري أبطال آسيا|" +
+  "Eredivisie=الدوري الهولندي|Primeira Liga=الدوري البرتغالي|Super Lig=الدوري التركي|" +
   "Real Madrid=ريال مدريد|Barcelona=برشلونة|Atletico Madrid=أتلتيكو مدريد|Sevilla=إشبيلية|Valencia=فالنسيا|Villarreal=فياريال|" +
+  "Real Sociedad=ريال سوسيداد|Athletic Club=أتلتيك بلباو|Real Betis=ريال بيتيس|" +
   "Manchester City=مانشستر سيتي|Manchester United=مانشستر يونايتد|Liverpool=ليفربول|Arsenal=أرسنال|Chelsea=تشيلسي|Tottenham Hotspur=توتنهام|Tottenham=توتنهام|" +
   "Newcastle United=نيوكاسل|Aston Villa=أستون فيلا|West Ham United=وست هام|Everton=إيفرتون|" +
   "Bayern Munich=بايرن ميونخ|Borussia Dortmund=بوروسيا دورتموند|Bayer Leverkusen=باير ليفركوزن|RB Leipzig=لايبزيج|" +
   "Paris Saint-Germain=باريس سان جيرمان|PSG=باريس سان جيرمان|Marseille=مارسيليا|Lyon=ليون|Monaco=موناكو|" +
   "Juventus=يوفنتوس|Inter=إنتر ميلان|Inter Milan=إنتر ميلان|AC Milan=ميلان|Milan=ميلان|Napoli=نابولي|Roma=روما|AS Roma=روما|Lazio=لاتسيو|Atalanta=أتالانتا|" +
+  "Benfica=بنفيكا|Porto=بورتو|Sporting CP=سبورتينج لشبونة|Ajax=أياكس|" +
   "Al Ahly=الأهلي|Zamalek=الزمالك|Pyramids=بيراميدز|Al Masry=المصري|Ismaily=الإسماعيلي|Future FC=فيوتشر|Ceramica Cleopatra=سيراميكا كليوباترا|" +
   "Al Hilal=الهلال|Al Nassr=النصر|Al Ittihad=الاتحاد|Al Ahli Saudi=الأهلي السعودي|Al Ahli Jeddah=الأهلي السعودي|Al Shabab=الشباب|Al Ettifaq=الاتفاق|" +
   "Wydad AC=الوداد|Raja Casablanca=الرجاء|Mamelodi Sundowns=صنداونز|" +
   "Egypt=مصر|Saudi Arabia=السعودية|Morocco=المغرب|Algeria=الجزائر|Tunisia=تونس|Senegal=السنغال|Nigeria=نيجيريا|" +
-  "Brazil=البرازيل|Argentina=الأرجنتين|France=فرنسا|Germany=ألمانيا|Spain=إسبانيا|England=إنجلترا|Portugal=البرتغال|Italy=إيطاليا"
+  "Brazil=البرازيل|Argentina=الأرجنتين|France=فرنسا|Germany=ألمانيا|Spain=إسبانيا|England=إنجلترا|Portugal=البرتغال|Italy=إيطاليا|" +
+  "Netherlands=هولندا|Belgium=بلجيكا|Croatia=كرواتيا|Uruguay=الأوروغواي"
 ).split("|").map(s => s.split("=")).map(([a,b]) => [a.toLowerCase(), b]));
 
-const arTeam = (id, name) => TEAM_IDS.get(String(id || "")) || AR.get(String(name||"").trim().toLowerCase()) || AR.get(String(name||"").trim().toLowerCase().replace(/^fc |\sfc$/,"")) || String(name||"").trim();
-const arLeague = (id, name) => LEAGUE_IDS.get(String(id || "")) || AR.get(String(name||"").trim().toLowerCase()) || String(name||"بطولة").trim();
+const ar = n => { const k = String(n || "").trim().toLowerCase(); return AR.get(k) || AR.get(k.replace(/^fc |\sfc$/, "")) || String(n || "").trim(); };
 
 for (const k of ["matches","channels"]) {
   onValue(ref(db, k), s => { data[k] = s.val() || {}; loaded[k] = true; render(); }, e => { loaded[k] = true; render(); fail(e); });
@@ -393,41 +382,37 @@ function getServers(id) {
   return list.sort((a, b) => (LANG_ORDER[a.lang] ?? 9) - (LANG_ORDER[b.lang] ?? 9));
 }
 
-/* ===== مزامنة SportSRC ===== */
+/* ===== مزامنة المباريات من SportSRC (من إعدادات ملفك + إصلاح الرابط وتوقيت القاهرة) ===== */
 let sr = { key:"", auto:"1" }, srTimer = null, srN = 0, srBusy = false, srMsg = "لم تتم مزامنة بعد";
 const pk = (o, ...ks) => { for (const k of ks) { const v = k.split(".").reduce((a, b) => a?.[b], o); if (v != null && v !== "") return v; } };
+const loc = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 const srMsgSet = m => { srMsg = m; const e = $("#srStat"); if (e) e.textContent = m; };
+
 function srList(j) {
   const x = Array.isArray(j) ? j : (j.data ?? j.fixtures ?? j.matches ?? j.response ?? []);
   return Array.isArray(x) ? x.flatMap(i => Array.isArray(i?.matches ?? i?.fixtures) ? (i.matches ?? i.fixtures) : [i]) : Object.values(x).flat();
 }
+
 function srMap(f) {
   const id = pk(f, "match_id", "id", "fixture_id", "fixture.id"); if (id == null) return null;
-  const homeId = pk(f, "home.id", "teams.home.id", "home_id");
-  const awayId = pk(f, "away.id", "teams.away.id", "away_id");
-  const homeRaw = pk(f, "home_team", "homeTeam", "home.name", "teams.home.name", "home");
-  const awayRaw = pk(f, "away_team", "awayTeam", "away.name", "teams.away.name", "away");
-  if (typeof homeRaw !== "string" || typeof awayRaw !== "string") return null;
-  const lgId = pk(f, "league.id", "league_id");
-  let lgRaw = pk(f, "league_name", "competition_name", "league", "competition", "tournament", "league.name");
-  if (lgRaw && typeof lgRaw === "object") lgRaw = lgRaw.name;
+  const home = pk(f, "home_team", "homeTeam", "home.name", "teams.home.name", "home");
+  const away = pk(f, "away_team", "awayTeam", "away.name", "teams.away.name", "away");
+  if (typeof home !== "string" || typeof away !== "string") return null;
+  let lg = pk(f, "league_name", "competition_name", "league", "competition", "tournament", "league.name");
+  if (lg && typeof lg === "object") lg = lg.name;
   let t = pk(f, "start_time", "kickoff", "starts_at", "match_date", "timestamp", "fixture.date", "date", "time");
   if (typeof t === "number" || /^\d+$/.test(String(t))) { t = +t; if (t < 1e12) t *= 1e3; }
   const d = new Date(t); if (isNaN(d)) return null;
 
-  let s = pk(f, "status.short", "status.long", "status.type", "status", "state", "match_status");
-  if (s && typeof s === "object") s = s.short || s.long || s.type || s.name || "";
-  s = String(s || "").trim().toLowerCase();
+  let s = pk(f, "status", "state", "match_status", "status.long", "status.short");
+  if (s && typeof s === "object") s = s.long || s.short || s.name || "";
+  s = String(s || "").toLowerCase();
+  if (/postpon|cancel|abandon|suspend/.test(s)) return null;
 
-  const minute = pk(f, "status.elapsed", "minute", "elapsed", "clock") || "";
-  const hasMinute = minute !== "" && !isNaN(parseInt(minute, 10));
-
-  let status = "soon";
-  if (/^(ht|bt)$|half\s*time|break|استراحة/.test(s)) status = "ht";
-  else if (/^(pst|canc|abd|susp|tbd)$|postpon|cancel|abandon|suspend|مؤجل/.test(s)) status = "ppd";
-  else if (/^(ft|aet|pen|awd|wo)$|finish|ended|final|full|after|complete|انتهت/.test(s)) status = "done";
-  else if (/^(1h|2h|et|p|live|inplay)$|live|play|progress|inprogress|started|1st|2nd|extra|مباشر/.test(s) || hasMinute) status = "live";
-  else if (Date.now() >= d.getTime() && Date.now() - d.getTime() < 2.2 * 36e5) status = "live";
+  let status = /ft|aet|pen|finish|ended|final|full|after|complete/.test(s) ? "done"
+             : /live|play|progress|half|extra|break|^(1h|2h|ht|et|bt|p)$/.test(s) ? "live"
+             : "soon";
+  if (status === "soon" && Date.now() - d > 3 * 36e5) status = "done";
 
   let sc = pk(f, "score");
   const hs = pk(f, "home_score", "score.home", "goals.home", "scores.home");
@@ -435,24 +420,22 @@ function srMap(f) {
   sc = typeof sc === "string" ? sc.replace(/\s*[–—-]\s*/, " - ") : hs != null && as != null ? `${hs} - ${as}` : "";
 
   const v = {
-    home: arTeam(homeId, homeRaw), away: arTeam(awayId, awayRaw),
-    homeId: homeId ? String(homeId) : "", awayId: awayId ? String(awayId) : "",
-    league: arLeague(lgId, lgRaw), leagueId: lgId ? String(lgId) : "",
-    time: d.toISOString(), status, minute: minute ? String(minute) : "",
-    score: (status === "soon" || status === "ppd") ? "" : sc, src:"sportsrc"
+    home: ar(home), away: ar(away), league: ar(lg || "مباريات"),
+    time: d.toISOString(), status,
+    score: status === "soon" ? "" : sc, src: "sportsrc"
   };
   const hl = pk(f, "home_logo", "homeLogo", "home.logo", "teams.home.logo");
   const al = pk(f, "away_logo", "awayLogo", "away.logo", "teams.away.logo");
-  if (/^https?:\/\//.test(hl)) v.homeLogo = hl;
-  if (/^https?:\/\//.test(al)) v.awayLogo = al;
-  return { id:"sr_" + String(id).replace(/[.#$\[\]\/]/g, "_"), v };
+  if (/^https:\/\//.test(hl)) v.homeLogo = hl;
+  if (/^https:\/\//.test(al)) v.awayLogo = al;
+  return { id: "sr_" + String(id).replace(/[.#$\[\]\/]/g, "_"), v };
 }
 
 async function srSync(manual, resetAll = false) {
   if (srBusy) return;
-  if (!sr.key) return srMsgSet("⚠️ احفظ مفتاح API أولاً");
+  if (!sr.key) return srMsgSet("⚠️ احفظ المفتاح أولاً");
   srBusy = true;
-  srMsgSet("⏳ جاري سحب مباريات اليوم بتوقيت القاهرة...");
+  srMsgSet("⏳ جاري سحب المباريات...");
   try {
     const days = resetAll ? [0] : (manual === true || srN++ % 10 === 0 ? [0, 1] : [0]);
     const ups = {}; let n = 0;
@@ -467,19 +450,32 @@ async function srSync(manual, resetAll = false) {
       }
     }
     if (resetAll) {
-      const oldMatches = {};
       for (const [id, m] of Object.entries(data.matches)) {
-        if (m.src === "sportsrc") ups[`matches/${id}`] = null;
+        if (m.src === "sportsrc" && !Object.keys(ups).some(k => k.startsWith(`matches/${id}/`))) {
+          ups[`matches/${id}`] = null; ups[`streams/${id}`] = null;
+        }
+      }
+    } else {
+      for (const [id, m] of Object.entries(data.matches)) {
+        if (m.src === "sportsrc" && D(m.time) && Date.now() - D(m.time) > 2 * 864e5 && !Object.keys(ups).some(k => k.startsWith(`matches/${id}/`))) {
+          ups[`matches/${id}`] = null; ups[`streams/${id}`] = null;
+        }
       }
     }
     if (Object.keys(ups).length) await update(ref(db), ups);
-    srMsgSet(`✅ تمت المزامنة بنجاح: ${n} مباراة — ${timeCairo(new Date())} (اليوم: ${cairoKey(new Date())})`);
+    srMsgSet(`✅ تمت المزامنة: ${n} مباراة — ${timeCairo(new Date())} (اليوم: ${cairoKey(new Date())})`);
   } catch (e) {
     srMsgSet("⚠️ فشلت المزامنة: " + (e instanceof TypeError ? "المتصفح منع الطلب (CORS) أو لا يوجد اتصال" : e.message));
   }
   srBusy = false;
 }
-function srLoop(m) { clearInterval(srTimer); if (!admin || !sr.key) return; srSync(m); if (sr.auto === "1") srTimer = setInterval(srSync, 9e4); }
+
+function srLoop(m) {
+  clearInterval(srTimer);
+  if (!admin || !sr.key) return;
+  srSync(m);
+  if (sr.auto === "1") srTimer = setInterval(srSync, 9e4);
+}
 
 async function safeBackupAndClean() {
   if (!admin) return;
@@ -545,7 +541,7 @@ $("#loginForm").onsubmit = async e => {
 };
 
 function drawTabs() {
-  const t = { matches:["⚽","المباريات"], channels:["📺","القنوات"], ...(admin && { users:["👥","المستخدمين"], settings:["📢","الإعلان"], sync:["🔌","المزامنة والتنظيف"] }) };
+  const t = { matches:["⚽","المباريات"], channels:["📺","القنوات"], ...(admin && { users:["👥","المستخدمين"], settings:["📢","الإعلان"], sync:["🔌","المزامنة"] }) };
   $("#tabs").innerHTML = Object.entries(t).map(([k,[i,l]]) => `<button class="btn ${k===tab?"on":""}" data-act="tab" data-v="${k}">${i} ${l}</button>`).join("");
   renderForm(tab === "settings" ? { news:$("#newsTxt").textContent } : {}); render();
 }
@@ -708,15 +704,15 @@ function renderHome() {
     h = r.length ? `<div class="grid">${r.map(([id,u]) => `<div class="panel u"><i class="bi-txt">${esc([...String(u.name||u.email||"?")][0])}</i><div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div><button class="btn sm" data-act="block" data-v="${id}">${data.blocked[id]?"فك الحظر":"حظر"}</button></div>`).join("")}</div>` : `<div class="empty">لا يوجد مستخدمون</div>`;
   } else if (tab === "sync") {
     if ($("#srKey")) return;
-    h = `<div class="panel"><h3>🔌 مزامنة المباريات وتنظيف Firebase</h3>
+    h = `<div class="panel"><h3>🔌 مزامنة المباريات من SportSRC</h3>
       <p style="font-size:.86rem;color:var(--mute);margin-top:0">تاريخ اليوم الحالي بتوقيت القاهرة: <b style="color:var(--cyan)">${cairoKey(new Date())}</b></p>
       <div class="fg">
-        <label class="w"><span>مفتاح API (SportSRC)</span><input id="srKey" type="password" value="${esc(sr.key)}"></label>
-        <label><span>التحديث التلقائي</span><select id="srAuto"><option value="1" ${sr.auto==="1"?"selected":""}>مفعّل (كل 90 ثانية)</option><option value="0" ${sr.auto==="0"?"selected":""}>متوقف</option></select></label>
+        <label class="w"><span>مفتاح API</span><input id="srKey" type="password" value="${esc(sr.key)}"></label>
+        <label><span>التحديث التلقائي (كل 90 ثانية)</span><select id="srAuto"><option value="1" ${sr.auto==="1"?"selected":""}>مفعّل</option><option value="0" ${sr.auto==="0"?"selected":""}>متوقف</option></select></label>
       </div>
       <div class="acts">
         <button class="btn main" data-act="srSave">💾 حفظ وسحب الآن</button>
-        <button class="btn" data-act="srNow">🔄 سحب اليوم والغد</button>
+        <button class="btn" data-act="srNow">🔄 سحب الآن</button>
         <button class="btn danger" data-act="srReset">⚡ تصفير وسحب اليوم فقط</button>
         <button class="btn danger" data-act="backupClean">🧹 نسخ احتياطي وحذف القديم</button>
       </div>
