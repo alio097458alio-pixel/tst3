@@ -1,153 +1,366 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كورة بلس لايف | لوحة المشرف</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الأدمن | كورة بلس لايف ⚽</title>
+<link rel="icon" href="logo.jpeg" type="image/jpeg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef4ef;--card:#fff;--ink:#0b2217;--mute:#567064;--green:#0a7a40;--line:#d5e3da;--gold:#ffc93c;--red:#d81e45}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#06110b;--card:#0e2017;--ink:#edf7f0;--mute:#93b0a0;--line:#20402e}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Cairo,sans-serif}
-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#04371d;color:#fff;border-bottom:3px solid var(--gold)}
-header b{font-size:1.2rem;font-weight:900}
-button,input,select{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
-button{cursor:pointer;font-weight:700}
-.main{background:var(--green);color:#fff;border-color:var(--green)}
-#hero{min-height:220px;display:grid;place-items:end center;padding:24px;color:#fff;text-align:center;background:linear-gradient(#0000,#021a0ee6),var(--img,repeating-linear-gradient(90deg,#0a6b38 0 60px,#0c7a41 60px 120px)) center/cover}
-#hero h1{margin:0;font-size:clamp(1.8rem,6vw,3rem);font-weight:900}
-main{max-width:1100px;margin:auto;padding:14px}
-h2{margin:22px 0 10px;font-weight:900}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.card.in{border:2px solid var(--red)}
-.top{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem}
-.in .state{color:var(--red);font-weight:900}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;font-weight:700}
-.logo{width:64px;height:64px;margin:0 auto 6px;display:grid;place-items:center}
-.logo img{max-width:100%;max-height:100%}
-.logo span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-size:1.6rem}
-.score{font-size:1.6rem;font-weight:900;direction:rtl}
-.watch{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px;background:var(--green);color:#fff;font-weight:900}
-.watch.off{background:var(--line);color:var(--mute)}
-form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:12px}
-dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(92vw,420px)}
-dialog form{grid-template-columns:1fr}
-@media(max-width:600px){.logo{width:72px;height:72px}.card{padding:20px 14px}}
+:root{
+  --bg:#06130c;--bg2:#0b1f15;--card:#0e261a;--card2:#123122;--ink:#eef9f2;--mute:#8fb09c;
+  --line:#1d4430;--pitch:#0e9c53;--pitch2:#16c46b;--deep:#032614;--live:#ff2d55;--gold:#ffc93c;
+  --sh:0 10px 28px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Cairo',sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:20;color:#fff;padding:12px max(16px,calc(50% - 560px));display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(3,30,16,.95);backdrop-filter:blur(10px);border-bottom:2px solid var(--gold);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+h1{margin:0;font-weight:900;font-size:1.3rem;display:flex;align-items:center;gap:8px}
+h1 b{color:var(--gold)}
+main{max-width:1120px;margin:auto;padding:16px}
+
+button,input,select{font:inherit;border-radius:11px;border:1px solid var(--line);padding:9px 13px;background:var(--bg2);color:var(--ink);min-width:0}
+button{cursor:pointer;font-weight:700;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{filter:brightness(1.1);border-color:var(--gold)}
+.main{background:linear-gradient(135deg,var(--pitch),var(--pitch2));border:0;color:#fff}
+.danger{background:rgba(255,45,85,.18);color:#ff7b94;border-color:rgba(255,45,85,.4)}
+.gold{background:linear-gradient(135deg,#ffd95c,#ffae00);color:#14281b;border:0;font-weight:900}
+.sm{padding:6px 10px;font-size:.82rem;border-radius:9px}
+
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+#stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+#stats b{display:block;font-size:1.6rem;color:var(--gold);line-height:1.2}
+
+nav{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border-radius:99px;white-space:nowrap;padding:8px 20px;background:var(--card)}
+nav button.on{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border-color:transparent}
+.badge-cnt{background:var(--live);color:#fff;border-radius:99px;padding:1px 7px;font-size:.72rem;font-weight:900}
+
+.row{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.board{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:800;margin:12px 0;font-size:.9rem}
+.badge-img,.badge-txt{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--gold)}
+.badge-img{object-fit:contain;background:#fff;padding:3px}
+.badge-txt{color:#fff;font-size:1.35rem;font-weight:900}
+.score{background:var(--deep);color:#fff;border:1px solid rgba(255,201,60,.3);border-radius:10px;padding:5px 12px;font-size:1.2rem;font-weight:900}
+.meta{color:var(--mute);font-size:.82rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-weight:700}
+.live{background:var(--live);color:#fff;border-radius:99px;padding:2px 10px;font-size:.75rem}
+.nosrv{background:#d97706;color:#fff;border-radius:99px;padding:2px 10px;font-size:.75rem}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts button{flex:1}
+
+form#edit{margin-bottom:16px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.fg label{display:grid;gap:4px;font-size:.82rem;font-weight:700;color:var(--mute)}
+.fg .w{grid-column:1/-1}
+.srv-row{display:grid;grid-template-columns:1fr 120px 2fr auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:640px){.srv-row{grid-template-columns:1fr 1fr}}
+
+#login{max-width:400px;margin:40px auto;display:grid;gap:12px;text-align:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:50;background:var(--deep);color:#fff;border:2px solid var(--gold);border-radius:12px;padding:10px 20px;font-weight:700;transition:.25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:#7a1026;border-color:#ff7b94}
 </style>
 </head>
 <body>
-<header><b>⚽ كورة بلس لايف</b><div><a href="index.html" style="color:#fff">عرض الموقع</a> <button id="auth">دخول المشرف</button></div></header>
-<section id="hero"><h1>مباريات اليوم والقادمة والنتائج</h1></section>
+
+<header>
+  <h1>⚽ لوحة الأدمن | <b>كورة بلس لايف</b></h1>
+  <div style="display:flex;align-items:center;gap:8px">
+    <a href="index.html" style="color:var(--gold);font-weight:700;font-size:.9rem;text-decoration:none">↗ عرض الموقع</a>
+    <span id="who" style="font-size:.85rem;color:var(--mute)"></span>
+    <button id="authBtn" class="sm danger" hidden>خروج</button>
+  </div>
+</header>
+
 <main>
-<section id="admin" hidden>
-<h2>لوحة المشرف</h2>
-<form id="fHero"><input type="file" name="img" accept="image/*" required><button class="main">تغيير صورة الخلفية</button></form>
-<form id="fName"><input name="from" placeholder="الاسم الإنجليزي كما يظهر" required><input name="to" placeholder="الاسم العربي" required><button class="main">حفظ الترجمة</button></form>
-<form id="fMatch"><input name="home" placeholder="الفريق الأول" required><input name="away" placeholder="الفريق الثاني" required><input name="league" placeholder="البطولة" required><input name="time" type="datetime-local" required><button class="main">إضافة مباراة</button></form>
-<p id="need"></p>
-</section>
-<input id="q" type="search" placeholder="ابحث عن فريق أو بطولة" style="width:100%">
-<div id="list">جاري تحميل المباريات…</div>
+  <form id="login" class="row" hidden>
+    <h2 style="margin:0;color:var(--gold)">دخول لوحة التحكم</h2>
+    <input name="email" type="text" placeholder="اسم المستخدم" required>
+    <input name="pass" type="password" placeholder="كلمة السر" required>
+    <button class="main">تسجيل الدخول</button>
+  </form>
+
+  <div id="stats" hidden></div>
+  <nav id="tabs" hidden></nav>
+  <form id="edit" class="row" hidden></form>
+  <div id="list" hidden></div>
 </main>
-<dialog id="dLogin"><form id="fLogin"><input name="email" type="email" placeholder="البريد" required><input name="pass" type="password" placeholder="كلمة السر" required><button class="main">دخول</button><button type="button" onclick="dLogin.close()">إلغاء</button></form></dialog>
-<dialog id="dEdit"><form id="fEdit"><b id="eTitle"></b><input name="channel" placeholder="اسم القناة الناقلة"><input name="url" type="url" pattern="https://.*" placeholder="رابط الخدمة الرسمية https"><input name="score" placeholder="النتيجة (للمباريات اليدوية) 2 - 1"><button class="main">حفظ</button><button type="button" id="del">حذف المباراة اليدوية</button><button type="button" onclick="dEdit.close()">إلغاء</button></form></dialog>
+
+<div id="toast"></div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {getDatabase,ref,onValue,get,update,push} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
-const app=initializeApp({apiKey:"AIzaSyBB_yZ_q7UAbM1-uaE-XoAy3g-tuyr14wo",authDomain:"ali1-2ac52.firebaseapp.com",databaseURL:"https://ali1-2ac52-default-rtdb.firebaseio.com",projectId:"ali1-2ac52"});
-const auth=getAuth(app),db=getDatabase(app),$=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const DAY=864e5,KEEP=7; // عدد أيام الاحتفاظ
-const LEAGUES={"eng.1":"الدوري الإنجليزي","esp.1":"الدوري الإسباني","ita.1":"الدوري الإيطالي","ger.1":"الدوري الألماني","fra.1":"الدوري الفرنسي","uefa.champions":"دوري أبطال أوروبا","uefa.europa":"الدوري الأوروبي","ksa.1":"دوري روشن السعودي"};
-const AR=Object.fromEntries("Real Madrid=ريال مدريد|Barcelona=برشلونة|Atlético Madrid=أتلتيكو مدريد|Sevilla=إشبيلية|Valencia=فالنسيا|Villarreal=فياريال|Real Sociedad=ريال سوسيداد|Athletic Club=أتلتيك بلباو|Real Betis=ريال بيتيس|Girona=جيرونا|Celta Vigo=سيلتا فيغو|Manchester City=مانشستر سيتي|Manchester United=مانشستر يونايتد|Liverpool=ليفربول|Arsenal=أرسنال|Chelsea=تشيلسي|Tottenham Hotspur=توتنهام|Newcastle United=نيوكاسل|Aston Villa=أستون فيلا|West Ham United=وست هام|Everton=إيفرتون|Brentford=برينتفورد|Fulham=فولهام|Crystal Palace=كريستال بالاس|AFC Bournemouth=بورنموث|Brighton & Hove Albion=برايتون|Nottingham Forest=نوتنغهام فورست|Leeds United=ليدز|Sunderland=سندرلاند|Bayern Munich=بايرن ميونخ|Borussia Dortmund=بوروسيا دورتموند|Bayer Leverkusen=باير ليفركوزن|RB Leipzig=لايبزيج|Paris Saint-Germain=باريس سان جيرمان|Marseille=مارسيليا|Lyon=ليون|AS Monaco=موناكو|Juventus=يوفنتوس|Internazionale=إنتر ميلان|AC Milan=ميلان|Napoli=نابولي|AS Roma=روما|Lazio=لاتسيو|Atalanta=أتالانتا|Fiorentina=فيورنتينا|Al Hilal=الهلال|Al Nassr=النصر|Al Ittihad=الاتحاد|Al Ahli=الأهلي السعودي".split("|").map(x=>x.split("=")));
-let api=[],kp={},admin=false,editId=null;
-const ar=n=>Object.values(kp.names||{}).find(x=>x.from===n)?.to||AR[n]||n;
-const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll("-","");
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getDatabase, ref, onValue, get, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
-async function load(){
-  const range=`${ymd(Date.now()-3*DAY)}-${ymd(Date.now()+7*DAY)}`;
-  const res=await Promise.allSettled(Object.entries(LEAGUES).map(async([code,league])=>{
-    const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${range}&limit=200`);
-    if(!r.ok)throw 0;
-    return ((await r.json()).events||[]).map(e=>{
-      const c=e.competitions[0],t=s=>c.competitors.find(x=>x.homeAway===s),h=t("home"),a=t("away");
-      return{id:"e"+e.id,league,time:+new Date(e.date),state:e.status.type.state,note:e.status.type.name,clock:e.status.displayClock,
-        home:h.team.displayName,away:a.team.displayName,hl:h.team.logo,al:a.team.logo,score:`${h.score} - ${a.score}`};
-    });
-  }));
-  const ok=res.filter(x=>x.status==="fulfilled");
-  if(ok.length){api=ok.flatMap(x=>x.value);render()}
-  else if(!api.length){render();$("#list").insertAdjacentHTML("afterbegin","<p>تعذر جلب المباريات، تحقق من الإنترنت. سنحاول مرة أخرى.</p>")}
-}
-function all(){
-  const manual=Object.entries(kp.matches||{}).map(([id,m])=>({...m,id,manual:true,state:Date.now()<m.time?"pre":Date.now()<m.time+115*6e4?"in":"post"}));
-  return [...api,...manual];
-}
-const logo=(url,name)=>`<div class="logo">${url?`<img src="${esc(url)}" alt="" data-l="${esc(ar(name)[0])}">`:`<span>${esc(ar(name)[0])}</span>`}</div>${esc(ar(name))}`;
-addEventListener("error",e=>{const i=e.target;if(i.dataset?.l)i.parentNode.innerHTML=`<span>${esc(i.dataset.l)}</span>`},true);
-function card(m){
-  const i=kp.info?.[m.id]||{},off=/POSTPONED|CANCEL|ABANDON|SUSPEND/.test(m.note);
-  const state=off?"مؤجلة أو ملغاة":m.state==="in"?`مباشر الآن ${m.clock||""}`:m.state==="post"?"انتهت":"لم تبدأ";
-  const score=m.state==="pre"||off?"VS":esc(m.manual?(i.score||"VS"):m.score);
-  const watch=m.state==="post"||off?"":/^https:\/\//.test(i.url)?`<a class="watch" target="_blank" rel="noopener" href="${esc(i.url)}">▶ شاهد الآن على ${esc(i.channel||"القناة الرسمية")}</a>`:`<span class="watch off">${i.channel?"القناة: "+esc(i.channel):"القناة الناقلة تُضاف قريباً"}</span>`;
-  return `<article class="card ${m.state}"><div class="top"><span>${esc(m.league)}</span><span class="state">${state}</span></div>
-  <div class="vs"><div>${logo(m.hl,m.home)}</div><div class="score">${score}</div><div>${logo(m.al,m.away)}</div></div>
-  <div class="top"><span>${new Date(m.time).toLocaleString("ar-EG",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</span></div>
-  ${watch}${admin?`<button data-edit="${esc(m.id)}">تعديل القناة</button>`:""}</article>`;
-}
-function render(){
-  const q=$("#q").value.trim().toLowerCase(),day=t=>new Date(t).toDateString(),today=day(Date.now()),tom=day(Date.now()+DAY);
-  const list=all().filter(m=>[m.home,m.away,ar(m.home),ar(m.away),m.league].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.time-b.time);
-  const groups=[["مباشر الآن",m=>m.state==="in"],["مباريات اليوم",m=>m.state==="pre"&&day(m.time)===today],["مباريات الغد",m=>m.state==="pre"&&day(m.time)===tom],["مباريات قادمة",m=>m.state==="pre"&&![today,tom].includes(day(m.time))],["المباريات المنتهية",m=>m.state==="post"]];
-  $("#list").innerHTML=groups.map(([title,f],n)=>{const x=list.filter(f);if(n===4)x.reverse();return x.length?`<h2>${title} (${x.length})</h2><div class="grid">${x.map(card).join("")}</div>`:""}).join("")||"<p>لا توجد مباريات.</p>";
-  const need=all().filter(m=>m.state!=="post"&&m.time<Date.now()+2*DAY&&!kp.info?.[m.id]?.url);
-  $("#need").innerHTML=`<b>مباريات بدون رابط رسمي (${need.length}):</b><br>`+need.map(m=>`<button data-edit="${esc(m.id)}">${esc(ar(m.home))} VS ${esc(ar(m.away))}</button> `).join("");
+const app = initializeApp({
+  apiKey: "AIzaSyBB_yZ_q7UAbM1-uaE-XoAy3g-tuyr14wo",
+  authDomain: "ali1-2ac52.firebaseapp.com",
+  databaseURL: "https://ali1-2ac52-default-rtdb.firebaseio.com",
+  projectId: "ali1-2ac52",
+  storageBucket: "ali1-2ac52.appspot.com",
+  messagingSenderId: "868134603145"
+});
+const db = getDatabase(app);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const CLEANUP_DAYS = 3;
+
+const data = { matches:{}, channels:{}, users:{}, blocked:{}, requests:{}, streams:{}, settings:{} };
+let tab = "matches", admin = false, editId = null, tt;
+const STATUS = { live:"مباشر الآن", soon:"لم تبدأ", done:"انتهت" };
+const LANGS = { ar:"عربي", en:"إنجليزي", fr:"فرنسي", es:"إسباني", multi:"متعدد" };
+
+const toast = (m, bad) => {
+  const t = $("#toast"); t.textContent = m; t.className = "show" + (bad ? " bad" : "");
+  clearTimeout(tt); tt = setTimeout(() => t.className = "", 3200);
+};
+const fail = e => toast("تعذر التنفيذ: " + (e.code || e.message), true);
+
+const colorFromName = name => {
+  let h = 0; for (const c of String(name || "ف")) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `linear-gradient(135deg,hsl(${h},62%,32%),hsl(${(h+35)%360},72%,44%))`;
+};
+const logo = (name, url) => {
+  const ch = esc([...String(name || "؟").trim()][0] || "؟");
+  const bg = colorFromName(name);
+  return url && /^https?:\/\//.test(url.trim())
+    ? `<img class="badge-img" src="${esc(url.trim())}" alt="${esc(name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class="badge-txt" style="background:${bg}">${ch}</i>'">`
+    : `<i class="badge-txt" style="background:${bg}">${ch}</i>`;
+};
+
+function getServers(id) {
+  const raw = data.streams[id];
+  if (!raw) return [];
+  const list = [];
+  if (Array.isArray(raw.servers)) raw.servers.forEach((s, i) => { if (s?.url) list.push({ name:s.name||`سيرفر ${i+1}`, lang:s.lang||"ar", url:s.url }); });
+  else if (raw.servers && typeof raw.servers === "object") Object.values(raw.servers).forEach((s, i) => { if (s?.url) list.push({ name:s.name||`سيرفر ${i+1}`, lang:s.lang||"ar", url:s.url }); });
+  if (!list.length && raw.url) list.push({ name:"سيرفر 1", lang:raw.lang||"ar", url:raw.url });
+  return list;
 }
 
-/* الإشعارات: تعمل طالما الموقع مفتوح */
-const sw=navigator.serviceWorker?.register("sw.js").catch(()=>null);
-if($("#bell"))$("#bell").onclick=async()=>{if(!("Notification" in window))return alert("المتصفح لا يدعم الإشعارات");const p=await Notification.requestPermission();$("#bell").textContent=p==="granted"?"🔔 مفعّلة":"🔕 غير مسموحة"};
-async function notify(){
-  let seen;try{seen=JSON.parse(localStorage.kp_seen||"null")}catch{}
-  const list=all().filter(m=>m.state==="pre");
-  if(seen&&window.Notification?.permission==="granted"){
-    const fresh=list.filter(m=>!seen.includes(m.id)),reg=await sw;
-    if(fresh.length&&reg)reg.showNotification(fresh.length>1?`${fresh.length} مباريات جديدة`:"مباراة جديدة",{body:fresh.slice(0,4).map(m=>`${ar(m.home)} VS ${ar(m.away)}`).join("\n"),tag:"new"});
+function enter() {
+  admin = true;
+  $("#login").hidden = true;
+  $("#stats").hidden = $("#tabs").hidden = $("#list").hidden = $("#authBtn").hidden = false;
+  $("#who").textContent = "👑 admin";
+  for (const k of ["matches","channels","users","blocked","requests","streams","settings"]) {
+    onValue(ref(db, k), s => { data[k] = s.val() || {}; drawTabs(); render(); }, fail);
   }
-  try{localStorage.kp_seen=JSON.stringify([...new Set([...(seen||[]),...list.map(m=>m.id)])].slice(-600))}catch{}
+  drawTabs();
 }
 
-/* تنظيف قاعدة البيانات عند دخول المشرف */
-async function clean(){
-  const v=(await get(ref(db,"settings/kp"))).val()||{},old=Date.now()-KEEP*DAY,del={};
-  for(const[id,m]of Object.entries(v.matches||{}))if(m.time<old){del[`matches/${id}`]=null;del[`info/${id}`]=null}
-  for(const[id,i]of Object.entries(v.info||{}))if(i.time<old)del[`info/${id}`]=null;
-  if(Object.keys(del).length)await update(ref(db,"settings/kp"),del);
+$("#authBtn").onclick = () => { sessionStorage.removeItem("kpAdmin"); location.reload(); };
+$("#login").onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.email.value.trim() !== "admin" || f.pass.value !== "123") return toast("اسم المستخدم أو كلمة السر غير صحيحة", true);
+  sessionStorage.setItem("kpAdmin", "1");
+  enter();
+};
+
+function drawTabs() {
+  const rc = Object.keys(data.requests).length;
+  const t = {
+    matches: "⚽ المباريات",
+    requests: `🚨 طلبات البث ${rc ? `<span class="badge-cnt">${rc}</span>` : ""}`,
+    channels: "📺 القنوات",
+    users: "👥 المستخدمين",
+    settings: "⚙️ الخلفية والإعلان"
+  };
+  $("#tabs").innerHTML = Object.entries(t).map(([k, v]) => `<button data-tab="${k}" class="${k===tab?"on":""}">${v}</button>`).join("");
+  if (!$("#edit").matches(":focus-within")) renderForm();
 }
-onValue(ref(db,"settings/kp"),s=>{kp=s.val()||{};if(/^data:image\/|^https:/.test(kp.hero))$("#hero").style.setProperty("--img",`url("${kp.hero}")`);render()});
-onAuthStateChanged(auth,async u=>{
-  admin=!!u&&(await get(ref(db,"admins/"+u.uid)).catch(()=>null))?.val()===true;
-  $("#admin").hidden=!admin;$("#auth").textContent=u?"خروج":"دخول المشرف";
-  if(!u)dLogin.showModal();else if(!admin)alert("هذا الحساب ليس مشرفاً");
-  if(admin)clean().catch(()=>{});render();
-});
-const save=data=>update(ref(db,"settings/kp"),data).then(()=>true,()=>alert("تعذر الحفظ: تأكد من صلاحية المشرف"));
-$("#auth").onclick=()=>auth.currentUser?signOut(auth):dLogin.showModal();
-$("#fLogin").onsubmit=async e=>{e.preventDefault();const f=e.target;try{await signInWithEmailAndPassword(auth,f.email.value,f.pass.value);f.reset();dLogin.close()}catch{alert("البريد أو كلمة السر غير صحيحة")}};
-$("#fHero").onsubmit=async e=>{e.preventDefault();const f=e.target;const b=await createImageBitmap(f.img.files[0]),c=document.createElement("canvas"),k=Math.min(1,1600/b.width);c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);if(await save({hero:c.toDataURL("image/jpeg",.72)}))f.reset()};
-$("#fName").onsubmit=async e=>{e.preventDefault();const f=e.target;if(await save({["names/"+push(ref(db)).key]:{from:f.from.value.trim(),to:f.to.value.trim()}}))f.reset()};
-$("#fMatch").onsubmit=async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));v.time=+new Date(v.time);if(await save({["matches/"+push(ref(db)).key]:v}))f.reset()};
-document.addEventListener("click",e=>{
-  const id=e.target.dataset.edit;if(!id)return;const m=all().find(x=>x.id===id),i=kp.info?.[id]||{},f=$("#fEdit");editId=id;
-  $("#eTitle").textContent=`${ar(m.home)} VS ${ar(m.away)}`;f.channel.value=i.channel||"";f.url.value=i.url||"";f.score.value=i.score||"";f.score.hidden=$("#del").hidden=!m.manual;dEdit.showModal();
-});
-$("#fEdit").onsubmit=async e=>{e.preventDefault();const f=e.target,m=all().find(x=>x.id===editId);if(await save({["info/"+editId]:{channel:f.channel.value.trim(),url:f.url.value.trim(),score:f.score.value.trim(),time:m.time}}))dEdit.close()};
-$("#del").onclick=async()=>{if(await save({["matches/"+editId]:null,["info/"+editId]:null}))dEdit.close()};
-$("#q").oninput=render;
-sw;load();setInterval(load,60000);
+
+function srvRowHTML(s = {}) {
+  return `<div class="srv-row">
+    <input class="srv-name" placeholder="اسم السيرفر (مثال: FHD 1)" value="${esc(s.name || "")}">
+    <select class="srv-lang">${Object.entries(LANGS).map(([k,v]) => `<option value="${k}" ${s.lang===k?"selected":""}>${v}</option>`).join("")}</select>
+    <input class="srv-url" type="url" placeholder="رابط البث https://..." value="${esc(s.url || "")}">
+    <button type="button" class="danger sm" data-act="rmSrv">✖</button>
+  </div>`;
+}
+
+function renderForm(v = {}, id = null) {
+  editId = id;
+  const f = $("#edit");
+  f.hidden = !admin || ["users","requests"].includes(tab);
+  if (f.hidden) return;
+  const i = (l, n, a = "", c = "") => `<label class="${c}"><span>${l}</span><input name="${n}" value="${esc(v[n])}" ${a}></label>`;
+  if (tab === "matches") {
+    const srvs = v.servers?.length ? v.servers : (v.url ? [{ name:"سيرفر 1", lang:"ar", url:v.url }] : [{ name:"سيرفر 1", lang:"ar", url:"" }]);
+    f.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل المباراة والسيرفرات" : "➕ إضافة مباراة جديدة"}</h3>
+      <div class="fg">
+        ${i("الفريق الأول","home","required")} ${i("الفريق الثاني","away","required")}
+        ${i("البطولة","league","required")} ${i("الموعد","time",'type="datetime-local" required')}
+        ${i("النتيجة (مثل 2 - 1)","score")}
+        <label><span>الحالة</span><select name="status">${Object.entries(STATUS).map(([k,t]) => `<option value="${k}" ${v.status===k?"selected":""}>${t}</option>`).join("")}</select></label>
+        ${i("رابط شعار الفريق الأول","homeLogo",'type="url"')} ${i("رابط شعار الفريق الثاني","awayLogo",'type="url"')}
+      </div>
+      <div style="margin:10px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <b style="color:var(--gold);font-size:.9rem">📡 سيرفرات البث (تبديل تلقائي بنفس اللغة)</b>
+          <button type="button" class="sm" data-act="addSrv">➕ إضافة سيرفر</button>
+        </div>
+        <div id="srvInputs">${srvs.map(srvRowHTML).join("")}</div>
+      </div>
+      <div class="acts">
+        <button class="main">${id ? "💾 حفظ التعديل" : "🚀 نشر المباراة"}</button>
+        ${id ? '<button type="button" data-act="cancel">إلغاء</button>' : ""}
+      </div>`;
+  } else if (tab === "channels") {
+    f.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل القناة" : "➕ إضافة قناة جديدة"}</h3>
+      <div class="fg">${i("اسم القناة","name","required")}${i("رابط البث https","url",'type="url" required',"w")}</div>
+      <div class="acts"><button class="main">${id ? "💾 حفظ" : "🚀 نشر القناة"}</button>${id ? '<button type="button" data-act="cancel">إلغاء</button>' : ""}</div>`;
+  } else if (tab === "settings") {
+    f.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold)">⚙️ التحكم في خلفية الملعب والإعلان</h3>
+      <div class="fg">
+        ${i("شريط الإعلان العاجل (اتركه فارغاً لإخفائه)","news",`value="${esc(data.settings.news||"")}"`,"w")}
+        ${i("رابط صورة الملعب العرضية في أعلى الموقع (https://...)","heroBg",`type="url" value="${esc(data.settings.heroBg||"")}"`,"w")}
+      </div>
+      <div class="acts">
+        <button class="main">💾 حفظ الإعدادات</button>
+        <button type="button" class="danger" data-act="cleanNow">🧹 تنظيف المباريات القديمة (أكثر من ${CLEANUP_DAYS} أيام)</button>
+      </div>`;
+  }
+}
+
+$("#edit").onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const v = Object.fromEntries([...fd].map(([k, x]) => [k, String(x).trim()]));
+  try {
+    if (tab === "settings") {
+      await set(ref(db, "settings"), { news: v.news || null, heroBg: v.heroBg || null });
+      toast("تم حفظ الإعدادات وخلفية الملعب ✅");
+    } else if (tab === "matches") {
+      const id = editId || push(ref(db, "matches")).key;
+      const servers = [...document.querySelectorAll("#srvInputs .srv-row")].map(r => ({
+        name: r.querySelector(".srv-name").value.trim() || "سيرفر",
+        lang: r.querySelector(".srv-lang").value || "ar",
+        url: r.querySelector(".srv-url").value.trim()
+      })).filter(s => s.url);
+      await update(ref(db), {
+        [`matches/${id}`]: { home:v.home, away:v.away, league:v.league, time:v.time, score:v.score, status:v.status, homeLogo:v.homeLogo||null, awayLogo:v.awayLogo||null },
+        [`streams/${id}`]: servers.length ? { url: servers[0].url, servers } : null,
+        [`requests/${id}`]: null
+      });
+      renderForm(); toast("تم الحفظ ✅");
+    } else if (tab === "channels") {
+      const id = editId || push(ref(db, "channels")).key;
+      await update(ref(db), { [`channels/${id}`]: { name:v.name }, [`streams/${id}`]: v.url ? { url:v.url } : null });
+      renderForm(); toast("تم الحفظ ✅");
+    }
+  } catch (err) { fail(err); }
+};
+
+async function autoCleanup() {
+  const ups = {}, limit = CLEANUP_DAYS * 864e5;
+  let count = 0;
+  for (const [id, m] of Object.entries(data.matches)) {
+    const d = new Date(m.time);
+    if (!isNaN(d) && Date.now() - d > limit) {
+      ups[`matches/${id}`] = null; ups[`streams/${id}`] = null; ups[`requests/${id}`] = null;
+      count++;
+    }
+  }
+  if (count) { await update(ref(db), ups); toast(`تم حذف ${count} مباراة قديمة بنجاح 🧹`); }
+  else toast("قاعدة البيانات نظيفة ولا توجد مباريات أقدم من " + CLEANUP_DAYS + " أيام");
+}
+
+function render() {
+  const ms = Object.values(data.matches);
+  $("#stats").innerHTML = [
+    ["إجمالي المباريات", ms.length],
+    ["مباشر الآن", ms.filter(x => x.status === "live").length],
+    ["طلبات البث", Object.keys(data.requests).length],
+    ["القنوات", Object.keys(data.channels).length],
+    ["المستخدمين", Object.keys(data.users).length]
+  ].map(([t, n]) => `<div><b>${n}</b>${t}</div>`).join("");
+
+  let rows = [];
+  if (tab === "matches") {
+    const order = { live:0, soon:1, done:2 };
+    rows = Object.entries(data.matches)
+      .sort(([,a],[,b]) => (order[a.status]??1) - (order[b.status]??1) || String(a.time).localeCompare(String(b.time)))
+      .map(([id, m]) => {
+        const srvs = getServers(id);
+        return `<div class="row">
+          <div class="meta"><span>🏆 ${esc(m.league)}</span>
+            <span style="display:flex;gap:4px">
+              ${!srvs.length && m.status !== "done" ? `<span class="nosrv">بدون سيرفر</span>` : ""}
+              <span class="${m.status==="live"?"live":""}">${STATUS[m.status]||""}</span>
+            </span>
+          </div>
+          <div class="board">
+            <span>${logo(m.home, m.homeLogo)}${esc(m.home)}</span>
+            <span class="score"><bdi>${esc(m.score || "VS")}</bdi></span>
+            <span>${logo(m.away, m.awayLogo)}${esc(m.away)}</span>
+          </div>
+          <div class="meta"><span>📅 ${esc(new Date(m.time).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}))}</span><span>📡 ${srvs.length} سيرفر</span></div>
+          <div class="acts">
+            <button class="main sm" data-edit="${id}">✏️ تعديل والسيرفرات</button>
+            <button class="danger sm" data-del="${id}">🗑️ حذف</button>
+          </div>
+        </div>`;
+      });
+  } else if (tab === "requests") {
+    rows = Object.entries(data.requests).map(([id, r]) =>
+      `<div class="row">
+        <h3 style="margin:0 0 6px;color:#ff9b42">🚨 مباراة بدون سيرفر بث</h3>
+        <b>${esc(r.title || id)}</b>
+        <div class="meta" style="margin-top:6px"><span>${esc(r.league||"")}</span><span>${esc(r.time||"")}</span></div>
+        <div class="acts">
+          <button class="main sm" data-fix="${id}">➕ إضافة رابط بث</button>
+          <button class="danger sm" data-delreq="${id}">إزالة التنبيه</button>
+        </div>
+      </div>`);
+  } else if (tab === "channels") {
+    rows = Object.entries(data.channels).map(([id, c]) =>
+      `<div class="row"><b>📺 ${esc(c.name)}</b>
+        <div class="acts"><button class="main sm" data-edit="${id}">✏️ تعديل</button><button class="danger sm" data-del="${id}">🗑️ حذف</button></div>
+      </div>`);
+  } else if (tab === "users") {
+    rows = Object.entries(data.users).map(([id, u]) =>
+      `<div class="row"><b>${esc(u.name)}</b><div class="meta">${esc(u.email)}</div>
+        <div class="acts"><button class="sm ${data.blocked[id]?"main":"danger"}" data-block="${id}">${data.blocked[id]?"فك الحظر":"حظر المستخدم"}</button></div>
+      </div>`);
+  }
+  $("#list").innerHTML = rows.join("") || (tab === "settings" ? "" : `<p class="row" style="text-align:center;color:var(--mute)">لا يوجد محتوى في هذا القسم حالياً.</p>`);
+}
+
+document.onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.tab) { tab = d.tab; drawTabs(); renderForm(); render(); }
+    else if (d.act === "cancel") renderForm();
+    else if (d.act === "addSrv") $("#srvInputs").insertAdjacentHTML("beforeend", srvRowHTML());
+    else if (d.act === "rmSrv") b.closest(".srv-row")?.remove();
+    else if (d.act === "cleanNow") await autoCleanup();
+    else if (d.edit) {
+      const srvs = getServers(d.edit);
+      renderForm({ ...data[tab][d.edit], servers: srvs }, d.edit);
+      scrollTo({ top:0, behavior:"smooth" });
+    }
+    else if (d.fix) {
+      tab = "matches"; drawTabs();
+      renderForm({ ...data.matches[d.fix], servers: getServers(d.fix) }, d.fix);
+      scrollTo({ top:0, behavior:"smooth" });
+    }
+    else if (d.delreq) { await remove(ref(db, `requests/${d.delreq}`)); toast("تمت إزالة التنبيه"); }
+    else if (d.del && confirm("تأكيد الحذف؟")) await update(ref(db), { [`${tab}/${d.del}`]:null, [`streams/${d.del}`]:null, [`requests/${d.del}`]:null });
+    else if (d.block) data.blocked[d.block] ? await remove(ref(db,"blocked/"+d.block)) : await set(ref(db,"blocked/"+d.block), true);
+  } catch (err) { fail(err); }
+};
+
+if (sessionStorage.getItem("kpAdmin")) enter();
+else $("#login").hidden = false;
 </script>
 </body>
 </html>
+
