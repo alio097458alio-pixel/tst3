@@ -405,7 +405,7 @@ function getServers(id) {
   return list.sort((a, b) => (LANG_ORDER[a.lang] ?? 9) - (LANG_ORDER[b.lang] ?? 9));
 }
 
-/* ===== مزامنة SportSRC بدون استهلاك مبالغ فيه ===== */
+/* ===== مزامنة SportSRC برابط صحيح بدون استهلاك مبالغ فيه ===== */
 let sr = { key:"", auto:"1" }, srTimer = null, srN = 0, srBusy = false, srMsg = "لم تتم مزامنة بعد";
 const pk = (o, ...ks) => { for (const k of ks) { const v = k.split(".").reduce((a, b) => a?.[b], o); if (v != null && v !== "") return v; } };
 const srMsgSet = m => { srMsg = m; const e = $("#srStat"); if (e) e.textContent = m; };
@@ -468,7 +468,7 @@ async function srSync(manual) {
     const ups = {}; let n = 0;
     for (const off of days) {
       const ds = cairoKey(new Date(Date.now() + off * 864e5));
-      const r = await fetch(`bb0d510750a9dba6fdb59f84ecea16b4=${encodeURIComponent(sr.key)}&date=${ds}`);
+      const r = await fetch(`https://api.sportsrc.org/?data=matches&category=football&api_key=${encodeURIComponent(sr.key)}&date=${ds}`);
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.status === "error") throw new Error(j.message || j.error || "HTTP " + r.status);
       for (const f of srList(j)) { const m = srMap(f); if (!m) continue; n++; for (const [k, x] of Object.entries(m.v)) ups[`matches/${m.id}/${k}`] = x; }
