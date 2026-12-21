@@ -294,12 +294,15 @@ const LANG_LABEL = { ar:"عربي", en:"إنجليزي", fr:"فرنسي", es:"إ
 const st = m => OR[m?.status] !== undefined ? m.status : "soon";
 const D = t => { const d = new Date(t); return isNaN(d) ? null : d; };
 
-/* دالة cairoKey المضبوطة 100% لمنع ترحيل اليوم التالي */
+/* دالة cairoKey المضبوطة 100% لقراءة التاريخ سواء كان نص YYYY-MM-DD أو كائن Date */
 const cairoKey = d => {
   if (!d) return "";
+  if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0, 10);
+  const dt = d instanceof Date ? d : new Date(d);
+  if (isNaN(dt)) return "";
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(d);
+  }).formatToParts(dt);
   const g = t => parts.find(p => p.type === t)?.value || "";
   return `${g("year")}-${g("month")}-${g("day")}`;
 };
@@ -651,12 +654,23 @@ function renderHome() {
 
     const live = [], todaySoon = [], tmrw = [], done = [];
     for (const e of all) {
-      const s = st(e[1]), dk = cairoKey(D(e[1].time));
-      if (s === "live" || s === "ht") live.push(e);
-      else if (s === "done") done.push(e);
-      else if (dk === todayKey) todaySoon.push(e);
-      else if (dk === tmrwKey) tmrw.push(e);
+      const m = e[1];
+      const s = st(m);
+      const dk = cairoKey(m.time);
+
+      if (s === "live" || s === "ht") {
+        // يعرض في المباشر فقط إذا لم يكن من يوم قادم (مثل الثلاثاء 22)
+        if (dk === todayKey || dk < todayKey) live.push(e);
+        else if (dk === tmrwKey) tmrw.push(e);
+      } else if (s === "done") {
+        done.push(e);
+      } else if (dk === todayKey) {
+        todaySoon.push(e);
+      } else if (dk === tmrwKey) {
+        tmrw.push(e);
+      }
     }
+
     const asc = ([,a],[,b]) => String(a.time).localeCompare(String(b.time));
     const desc = ([,a],[,b]) => String(b.time).localeCompare(String(a.time));
     live.sort(asc); todaySoon.sort(asc); tmrw.sort(asc); done.sort(desc);
