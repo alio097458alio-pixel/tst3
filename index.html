@@ -1,458 +1,618 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>كورة بلس لايف ⚽ | بث مباشر</title>
-<link rel="icon" href="logo.jpeg" type="image/jpeg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كورة بلس ليف | بث مباشر للمباريات</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
-:root{color-scheme:light;--bg:#eaf3ed;--card:#fff;--card2:#f1f9f4;--ink:#0b2217;--mute:#5b7266;--line:#d3e4da;--pitch:#0b8a48;--pitch2:#14b866;--deep:#04371d;--live:#ef2b4f;--gold:#ffc93c;--sh:0 8px 28px rgba(4,55,29,.13)}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#050f0a;--card:#0c1f15;--card2:#112b1d;--ink:#ebf7ef;--mute:#8fae9d;--line:#1d3d2b;--sh:0 8px 28px rgba(0,0,0,.55)}}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:radial-gradient(800px 420px at 8% -4%,rgba(20,184,102,.16),transparent 60%) fixed,radial-gradient(700px 400px at 100% 100%,rgba(255,201,60,.1),transparent 60%) fixed,var(--bg);color:var(--ink);font:16px/1.6 Cairo,sans-serif;min-height:100vh}
-[hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(14px,calc(50% - 520px));color:#fff;background:linear-gradient(135deg,#021f10,#06562c 55%,#032a15);border-bottom:3px solid var(--gold);box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.45rem;cursor:pointer}
-.brand b{color:var(--gold)}
-.logo{width:50px;height:50px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--gold);box-shadow:0 0 0 4px rgba(255,201,60,.2),0 0 20px rgba(255,201,60,.4)}
-.hdr{display:flex;align-items:center;gap:8px}
-#who{font-size:.88rem;font-weight:700;opacity:.92}
-.btn{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 16px;transition:.2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
-.btn.main{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border:0;box-shadow:0 6px 16px rgba(11,138,72,.35)}
-#authBtn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35);border-radius:99px}
-main{max-width:1040px;margin:auto;padding:16px}
-#news{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(255,201,60,.22),rgba(255,179,0,.08));border-inline-start:5px solid var(--gold);border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:16px}
-#news i{font-style:normal;animation:pop 1.6s infinite}
-@keyframes pop{50%{transform:scale(1.3) rotate(-10deg)}}
-/* hero */
-#hero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:28px;padding:30px 16px 26px;margin-bottom:18px;border:1px solid rgba(255,201,60,.45);background:radial-gradient(circle at 50% 0,rgba(30,196,106,.5),transparent 60%),linear-gradient(145deg,#021a0e,#06602f 55%,#021a0e);box-shadow:0 18px 50px rgba(2,26,14,.4)}
-#hero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.15;pointer-events:none}
-#hero>*{position:relative}
-.fb{position:absolute!important;font-size:2rem;opacity:.3;animation:drift 6s ease-in-out infinite}
-@keyframes drift{50%{transform:translateY(-14px) rotate(25deg)}}
-.lw{position:relative;width:128px;height:128px;margin:0 auto 12px}
-.lw::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--gold),transparent 30%,var(--pitch2),transparent 65%,var(--gold));animation:spin 6s linear infinite}
-.lw img{position:relative;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;border:4px solid var(--gold)}
-@keyframes spin{to{transform:rotate(360deg)}}
-#hero h1{margin:0;font-size:clamp(2rem,7vw,3.2rem);font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.45)}
-#hero h1 b{color:var(--gold)}
-#hero p{margin:4px 0 16px;opacity:.9;font-weight:600}
-.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.stats div{min-width:104px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);font-size:.85rem;font-weight:700}
-.stats strong{display:block;font-size:1.6rem;line-height:1.2;color:var(--gold)}
-.cta{font:inherit;cursor:pointer;border:0;border-radius:99px;padding:11px 34px;font-weight:900;color:#18351f;background:linear-gradient(135deg,#ffd95c,#ffae00);box-shadow:0 6px 22px rgba(255,201,60,.5);transition:.2s}
-.cta:hover{transform:scale(1.05)}
-/* tabs & tools */
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.tabs button{white-space:nowrap;border-radius:99px;padding:9px 20px}
-.tabs .on,.chips .on{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border-color:transparent;box-shadow:0 5px 14px rgba(11,138,72,.35)}
-#q{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:11px 20px;margin-bottom:10px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:6px}
-.chips button{border-radius:99px;white-space:nowrap;padding:6px 16px;font-size:.88rem}
-/* sections & cards */
-#list{scroll-margin-top:90px}
-.sec{margin:22px 0 8px}
-.sh{display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:900;margin:0 0 12px}
-.sh::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--line),transparent)}
-.sh em{font-style:normal;background:var(--pitch);color:#fff;border-radius:99px;padding:0 11px;font-size:.85rem}
-.sh.live{color:var(--live)}.sh.live em{background:var(--live)}
-.dot{width:11px;height:11px;border-radius:50%;background:var(--live);animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,43,79,.7)}100%{box-shadow:0 0 0 12px transparent}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
-.card,.panel{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:18px 16px 14px;box-shadow:var(--sh)}
-.card{cursor:pointer;transition:.25s}
-.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--pitch),var(--gold))}
-.card::after{content:"⚽";position:absolute;left:-12px;bottom:-18px;font-size:5.5rem;opacity:.05;transform:rotate(-15deg)}
-.card:hover{transform:translateY(-5px);border-color:var(--gold)}
-.card.live{border-color:rgba(239,43,79,.6);box-shadow:0 0 0 1px rgba(239,43,79,.25),0 10px 34px rgba(239,43,79,.2)}
-.card.live::before{background:linear-gradient(90deg,var(--live),#ff9a5c,var(--live));background-size:200% 100%;animation:sl 2s linear infinite}
-@keyframes sl{to{background-position:-200% 0}}
-.card.done{opacity:.85}
-.ct,.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;color:var(--mute);font-weight:700}
-.lg{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 12px;color:var(--ink)}
-.pl{border-radius:99px;padding:2px 12px;font-size:.78rem;font-weight:900;color:#fff;background:#6b7f74}
-.pl.live{background:var(--live);display:inline-flex;align-items:center;gap:6px}
-.pl.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
-.pl.soon{background:var(--gold);color:#3a2c00}
-.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:16px 0}
-.tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:.95rem;line-height:1.3}
-.bi{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(11,138,72,.3);font:900 1.5rem Cairo;font-style:normal;color:#fff;background:linear-gradient(135deg,var(--pitch),var(--pitch2))}
-img.bi{background:#fff}
-.mid{display:flex;flex-direction:column;align-items:center;gap:2px}
-.sc{background:linear-gradient(135deg,var(--deep),var(--pitch));color:#fff;border-radius:14px;padding:6px 16px;font-size:1.4rem;font-weight:900;letter-spacing:1px;box-shadow:0 5px 14px rgba(4,55,29,.35)}
-.live .sc{color:var(--gold);text-shadow:0 0 12px rgba(255,201,60,.7)}
-.soon .sc{font-size:1.05rem;opacity:.85}
-.mid small{color:var(--mute);font-weight:700}
-.cf{margin-bottom:10px}
-.acts{display:flex;gap:8px}
-.acts .btn{flex:1}
-.acts .main{flex:3}
-.empty{text-align:center;color:var(--mute);padding:46px 10px}
-.empty i{display:block;font-style:normal;font-size:3rem;animation:drift 3s infinite}
-.ch{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.1rem;margin-bottom:12px}
-.ch i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;font-size:1.5rem;background:linear-gradient(135deg,var(--pitch),var(--pitch2))}
-/* watch page */
-.back{margin-bottom:12px}
-.stage{background:#000;border-radius:22px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(255,201,60,.12),0 20px 50px rgba(0,0,0,.4)}
-.stage:fullscreen{border-radius:0;border:0;display:flex;flex-direction:column}
-.sb{display:flex;align-items:center;gap:10px;padding:10px 16px;color:#fff;font-weight:800;background:linear-gradient(135deg,#021f10,#06562c)}
-.screen{position:relative;aspect-ratio:16/9;background:radial-gradient(circle,#0a2a18,#000)}
-.stage:fullscreen .screen{flex:1;aspect-ratio:auto}
-#media,#media video,#media iframe{width:100%;height:100%;border:0;display:block;background:#000}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:16px;background:rgba(0,0,0,.72)}
-.sp{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:spin 1s linear infinite}
-.wt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.servers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.servers .on{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border-color:transparent}
-.panel h3{margin:0 0 10px}
-/* modal & toast */
-#login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(2,15,8,.75);backdrop-filter:blur(6px)}
-#login form{width:min(100%,400px);display:grid;gap:10px}
-#login input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;background:var(--deep);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 20px;font-weight:700;transition:.3s}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.bad{background:var(--live);border-color:#fff}
-footer{text-align:center;color:var(--mute);padding:26px 10px 34px;font-size:.88rem}
-@media(max-width:640px){#who{display:none}.brand{font-size:1.15rem}.logo{width:42px;height:42px}.lw{width:98px;height:98px}main{padding:12px}.bi{width:50px;height:50px}.acts{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root {
+  --bg: #0a0e14;
+  --bg-card: #121820;
+  --bg-card-hover: #1a2330;
+  --border: #1e2a38;
+  --text: #e8edf3;
+  --text-dim: #8a9bb0;
+  --accent: #00e676;
+  --accent-dim: #00b85c;
+  --danger: #ff5252;
+  --radius: 14px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(0, 230, 118, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(0, 150, 255, 0.04) 0%, transparent 60%);
+}
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10, 14, 20, 0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1280px; margin: 0 auto; padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; }
+.logo-icon { font-size: 1.6rem; }
+.accent { color: var(--accent); }
+.nav { display: flex; gap: 8px; }
+.nav-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-dim); padding: 8px 16px; border-radius: 999px;
+  cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s;
+}
+.nav-btn:hover { border-color: var(--accent); color: var(--text); }
+.nav-btn.active { background: var(--accent); color: #06120a; border-color: var(--accent); }
+.main { max-width: 1280px; margin: 0 auto; padding: 28px 20px 60px; }
+.loading, .error {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 16px; padding: 80px 20px; color: var(--text-dim);
+}
+.error button {
+  background: var(--accent); color: #06120a; border: none;
+  padding: 10px 24px; border-radius: 999px; font-weight: 700; cursor: pointer;
+}
+.hidden { display: none !important; }
+.spinner {
+  width: 42px; height: 42px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 8px;
+}
+.section-head h2 { font-size: 1.4rem; }
+.count {
+  background: var(--bg-card); border: 1px solid var(--border);
+  padding: 4px 12px; border-radius: 999px;
+  font-size: 0.82rem; color: var(--text-dim);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+  transition: all 0.2s; cursor: pointer; position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; right: 0;
+  width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.card:hover {
+  background: var(--bg-card-hover); border-color: var(--accent-dim);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 230, 118, 0.08);
+}
+.card:hover::before { opacity: 1; }
+.card-league {
+  font-size: 0.78rem; color: var(--accent); font-weight: 700;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.card-status {
+  display: inline-block; font-size: 0.7rem; padding: 2px 8px;
+  border-radius: 999px; font-weight: 700; margin-inline-start: auto;
+}
+.status-live { background: rgba(255, 82, 82, 0.15); color: var(--danger); }
+.status-live::before {
+  content: '●'; margin-inline-end: 4px; animation: blink 1.2s infinite;
+}
+@keyframes blink { 50% { opacity: 0.3; } }
+.status-upcoming { background: rgba(0, 230, 118, 0.12); color: var(--accent); }
+.card-teams {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 14px 0;
+}
+.team {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; flex: 1; text-align: center;
+}
+.team img {
+  width: 44px; height: 44px; object-fit: contain;
+  border-radius: 8px; background: rgba(255,255,255,0.04); padding: 4px;
+}
+.team-name { font-size: 0.82rem; font-weight: 600; line-height: 1.2; }
+.score {
+  font-size: 1.5rem; font-weight: 800; color: var(--accent);
+  letter-spacing: 1px; min-width: 60px; text-align: center;
+}
+.vs { color: var(--text-dim); font-size: 0.9rem; font-weight: 700; }
+.card-time {
+  text-align: center; font-size: 0.8rem; color: var(--text-dim); margin-top: 8px;
+}
+.card-actions { display: flex; gap: 8px; margin-top: 14px; }
+.btn-watch {
+  flex: 1; background: var(--accent); color: #06120a; border: none;
+  padding: 10px; border-radius: 10px; font-weight: 800;
+  cursor: pointer; font-size: 0.88rem; transition: background 0.2s;
+}
+.btn-watch:hover { background: var(--accent-dim); }
+.btn-watch:disabled {
+  background: var(--border); color: var(--text-dim); cursor: not-allowed;
+}
+.empty { text-align: center; padding: 60px 20px; color: var(--text-dim); }
+.empty-sub { font-size: 0.85rem; margin-top: 6px; opacity: 0.7; }
+.modal {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px);
+}
+.modal-content {
+  position: relative; z-index: 1;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); width: 100%; max-width: 900px;
+  max-height: 90vh; overflow: auto;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.modal-head h3 { font-size: 1.1rem; }
+.player-league { font-size: 0.8rem; color: var(--accent); font-weight: 700; }
+.close-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-dim); width: 34px; height: 34px;
+  border-radius: 50%; cursor: pointer; font-size: 1rem; transition: all 0.2s;
+}
+.close-btn:hover { color: var(--danger); border-color: var(--danger); }
+.player-wrap {
+  position: relative; background: #000;
+  aspect-ratio: 16/9; width: 100%;
+}
+.player-wrap video { width: 100%; height: 100%; display: block; background: #000; }
+.player-loading, .player-error {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px;
+  background: rgba(0, 0, 0, 0.7); color: var(--text-dim);
+}
+.player-error p:first-child { color: var(--danger); font-weight: 700; }
+.player-error-sub { font-size: 0.85rem; opacity: 0.8; }
+.stream-servers { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.stream-servers button {
+  background: var(--bg-card-hover); border: 1px solid var(--border);
+  color: var(--text); padding: 8px 16px; border-radius: 999px;
+  cursor: pointer; font-size: 0.82rem; font-weight: 600;
+}
+.stream-servers button:hover { border-color: var(--accent); color: var(--accent); }
+.footer {
+  text-align: center; padding: 28px 20px; color: var(--text-dim);
+  font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 40px;
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand" data-act="home"><img class="logo" src="logo.jpeg" alt="كورة بلس"><span>كورة بلس <b>لايف</b></span></div>
-  <div class="hdr"><span id="who"></span><button class="btn" id="authBtn" data-act="auth">تسجيل الدخول</button></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚽</span>
+      <span class="logo-text">كورة <span class="accent">بلس</span> ليف</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="live">🔴 مباشر</button>
+      <button class="nav-btn" data-tab="upcoming">📅 قادم</button>
+      <button class="nav-btn" data-tab="leagues">🏆 الدوريات</button>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <div id="news" hidden><i>📢</i><span id="newsTxt"></span></div>
-
-  <div id="home">
-    <section id="hero">
-      <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-width="3"><rect x="20" y="20" width="760" height="260"/><path d="M400 20v260"/><circle cx="400" cy="150" r="48"/><rect x="20" y="80" width="110" height="140"/><rect x="670" y="80" width="110" height="140"/></svg>
-      <span class="fb" style="top:14px;inset-inline-start:6%">⚽</span><span class="fb" style="bottom:18px;inset-inline-end:7%;animation-delay:-3s">⚽</span>
-      <div class="lw"><img src="logo.jpeg" alt="كورة بلس لايف" class="logo-img"></div>
-      <h1>كورة بلس <b>لايف</b></h1>
-      <p>أقوى المباريات بث مباشر وبجودة عالية</p>
-      <div class="stats"><div><strong id="sLive">0</strong>🔴 مباشر الآن</div><div><strong id="sToday">0</strong>📅 مباريات اليوم</div><div><strong id="sChan">0</strong>📺 قنوات</div></div>
-      <button class="cta" data-act="go">▶ تصفح المباريات</button>
-    </section>
-    <nav class="tabs" id="tabs"></nav>
-    <div id="tools"><input id="q" type="search" placeholder="🔍 ابحث عن فريق أو بطولة أو قناة"><div class="chips" id="filters"></div></div>
-    <div id="list"></div>
+<main class="main">
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>جاري تحميل المباريات...</p>
   </div>
 
-  <section id="watch" hidden>
-    <button class="btn back" data-act="back">→ رجوع للمباريات</button>
-    <div class="stage" id="stage">
-      <div class="sb" id="wTitle"></div>
-      <div class="screen"><div id="media"></div><div class="ov" id="ov" hidden></div></div>
+  <div id="error" class="error hidden">
+    <p id="error-msg"></p>
+    <button onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+
+  <section id="matches-section" class="section">
+    <div class="section-head">
+      <h2 id="section-title">🔴 مباريات مباشرة الآن</h2>
+      <span id="match-count" class="count"></span>
     </div>
-    <div class="wt">
-      <button class="btn main" data-act="reload">🔄 تحديث البث</button>
-      <button class="btn" data-act="full">⛶ ملء الشاشة</button>
-      <button class="btn" data-act="share">🔗 مشاركة</button>
+    <div id="matches-grid" class="grid"></div>
+    <div id="empty-state" class="empty hidden">
+      <p>😴 لا توجد مباريات متاحة حالياً</p>
+      <p class="empty-sub">جرّب تبويب "قادم" أو تحقق لاحقاً</p>
     </div>
-    <div class="servers" id="servers" hidden></div>
-    <div class="card" id="wInfo" style="cursor:default"></div>
-    <div id="wMore"></div>
+  </section>
+
+  <section id="leagues-section" class="section hidden">
+    <div class="section-head"><h2>🏆 الدوريات</h2></div>
+    <div id="leagues-grid" class="grid"></div>
   </section>
 </main>
 
-<div id="login" hidden data-act="closeLogin">
-  <form class="panel" id="loginForm">
-    <h3>👋 أهلاً بك في كورة بلس</h3>
-    <input name="name" placeholder="الاسم (للحساب الجديد)">
-    <input name="email" type="email" placeholder="البريد الإلكتروني" required>
-    <input name="pass" type="password" placeholder="كلمة السر (6 أحرف على الأقل)" minlength="6" required>
-    <button class="btn main" value="in">دخول</button>
-    <button class="btn" value="up">إنشاء حساب</button>
-  </form>
+<div id="player-modal" class="modal hidden">
+  <div class="modal-backdrop" onclick="closePlayer()"></div>
+  <div class="modal-content">
+    <div class="modal-head">
+      <div>
+        <h3 id="player-title">مباراة</h3>
+        <span id="player-league" class="player-league"></span>
+      </div>
+      <button class="close-btn" onclick="closePlayer()">✕</button>
+    </div>
+    <div class="player-wrap">
+      <video id="video-player" controls playsinline></video>
+      <div id="player-loading" class="player-loading hidden">
+        <div class="spinner"></div>
+        <p>جاري تحميل البث...</p>
+      </div>
+      <div id="player-error" class="player-error hidden">
+        <p>⚠️ تعذر تشغيل البث</p>
+        <p class="player-error-sub">قد يكون المصدر غير متاح أو محظوراً في منطقتك</p>
+        <div id="stream-servers" class="stream-servers"></div>
+      </div>
+    </div>
+  </div>
 </div>
-<div id="toast"></div>
-<footer>⚽ كورة بلس لايف — جميع الحقوق محفوظة</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getDatabase, ref, onValue, get, set } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+<footer class="footer">
+  <p>كورة بلس ليف — عرض تجريبي. جميع حقوق البث محفوظة لأصحابها.</p>
+</footer>
 
-const SYNC_ROOT = "api_sync_v2";
-const app = initializeApp({
-  apiKey: "AIzaSyBB_yZ_q7UAbM1-uaE-XoAy3g-tuyr14wo",
-  authDomain: "ali1-2ac52.firebaseapp.com",
-  databaseURL: "https://ali1-2ac52-default-rtdb.firebaseio.com",
-  projectId: "ali1-2ac52",
-  storageBucket: "ali1-2ac52.appspot.com",
-  messagingSenderId: "868134603145"
+<script>
+/* ================================================================
+   ⚠️ غيّر المفتاح ده بالمفتاح الجديد من لوحة RapidAPI
+   ================================================================ */
+const RAPIDAPI_KEY = "PUT_YOUR_NEW_RAPIDAPI_KEY_HERE";
+const RAPIDAPI_HOST = "football-live-streaming-api.p.rapidapi.com";
+
+/* ============ الحالة ============ */
+let currentTab = 'live';
+let currentHls = null;
+let currentMatch = null;
+
+/* ============ أدوات مساعدة ============ */
+const $ = (id) => document.getElementById(id);
+const show = (el) => el.classList.remove('hidden');
+const hide = (el) => el.classList.add('hidden');
+
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(Number(ts) * 1000);
+  return d.toLocaleString('ar-EG', {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+  });
+}
+
+/* ============ الاتصال المباشر بـ RapidAPI ============ */
+async function rapidGet(endpoint, params = {}) {
+  const url = new URL(`https://${RAPIDAPI_HOST}${endpoint}`);
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+  });
+  const res = await fetch(url.toString(), {
+    method: 'GET',
+    headers: {
+      'accept': 'application/json',
+      'x-rapidapi-host': football-live-streaming-api.p.rapidapi.com,
+      'x-rapidapi-key': f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881,
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`RapidAPI ${res.status}: ${text.slice(0, 200)}`);
+  }
+  return res.json();
+}
+
+/* ============ التبويبات ============ */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    loadTab();
+  });
 });
-const auth = getAuth(app), db = getDatabase(app), $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const data = { matches:{}, syncedMatches:{}, channels:{} }, loaded = {};
-const ST = { soon:"لم تبدأ", live:"مباشر الآن", done:"انتهت" }, OR = { live:0, soon:1, done:2 };
-const st = m => OR[m.status] !== undefined ? m.status : "soon";
-const D = t => { const d = new Date(t); return isNaN(d) ? null : d; };
-const TITLE = document.title;
-const BALL = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff"/><text x="32" y="45" font-size="38" text-anchor="middle">⚽</text></svg>');
-let filter = "all", tab = "matches", hls = null, cur = null, tok = 0, lastErr = false, tt, ready;
-let curServers = [], curServerIdx = 0;
-const authReady = new Promise(r => ready = r);
 
-const toast = (m, bad) => { const t = $("#toast"); t.textContent = m; t.className = "show" + (bad ? " bad" : ""); clearTimeout(tt); tt = setTimeout(() => t.className = "", 3200); };
-const ERR = { "auth/invalid-credential":"البريد أو كلمة السر غير صحيحة", "auth/invalid-email":"البريد غير صالح", "auth/email-already-in-use":"البريد مستخدم بالفعل", "auth/weak-password":"كلمة السر ضعيفة", "auth/too-many-requests":"محاولات كثيرة، حاول لاحقًا", "auth/network-request-failed":"تحقق من الاتصال بالإنترنت", "PERMISSION_DENIED":"ليست لديك صلاحية" };
-const fail = e => toast("تعذر تنفيذ العملية: " + (ERR[e.code] || e.code || e.message), true);
+async function loadTab() {
+  hide($('error'));
+  hide($('empty-state'));
+  hide($('leagues-section'));
+  show($('matches-section'));
+  show($('loading'));
 
-addEventListener("error", e => {
-  const i = e.target; if (i.tagName !== "IMG") return;
-  if (i.classList.contains("bi")) { const b = document.createElement("i"); b.className = "bi"; b.textContent = i.dataset.l || "?"; i.replaceWith(b); }
-  else if (i.classList.contains("logo") || i.classList.contains("logo-img")) { if (!i.dataset.fb) { i.dataset.fb = 1; i.src = BALL; } }
-}, true);
-
-for (const k of ["matches","channels"])
-  onValue(ref(db,k), s => { data[k] = s.val() || {}; loaded[k] = true; render(); }, e => { loaded[k] = true; render(); fail(e); });
-onValue(ref(db, `${SYNC_ROOT}/matches`), s => { data.syncedMatches = s.val() || {}; loaded.syncedMatches = true; render(); }, () => { loaded.syncedMatches = true; render(); });
-onValue(ref(db,"settings/news"), s => { const v = s.val(); $("#news").hidden = !v; $("#newsTxt").textContent = v || ""; }, () => {});
-
-const allMatches = () => ({ ...(data.syncedMatches || {}), ...(data.matches || {}) });
-
-const paintUser = () => { const u = auth.currentUser; $("#who").textContent = u ? (u.displayName || u.email) : ""; $("#authBtn").textContent = u ? "خروج" : "تسجيل الدخول"; };
-
-onAuthStateChanged(auth, async u => {
-  if (u) {
-    const blocked = await get(ref(db, "blocked/" + u.uid)).then(s => s.val()).catch(() => null);
-    if (blocked) { toast("هذا الحساب محظور", true); signOut(auth); return; }
+  try {
+    if (currentTab === 'leagues') {
+      await loadLeagues();
+    } else {
+      const status = currentTab === 'live' ? 'live' : 'vs';
+      const data = await rapidGet('/matches', { status, page: 1 });
+      renderMatches(data, currentTab);
+    }
+  } catch (e) {
+    $('error-msg').textContent = 'فشل تحميل البيانات: ' + e.message;
+    hide($('loading'));
+    show($('error'));
   }
-  paintUser(); ready();
-  if (cur && lastErr) loadStream();
+}
+
+/* ============ عرض المباريات ============ */
+function extractMatches(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.matches)) return data.matches;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.result)) return data.result;
+  if (Array.isArray(data?.response)) return data.response;
+  return [];
+}
+
+function renderMatches(data, type) {
+  hide($('loading'));
+  const matches = extractMatches(data);
+  const grid = $('matches-grid');
+  grid.innerHTML = '';
+
+  $('section-title').textContent = type === 'live'
+    ? '🔴 مباريات مباشرة الآن'
+    : '📅 مباريات قادمة';
+  $('match-count').textContent = `${matches.length} مباراة`;
+
+  if (!matches.length) {
+    show($('empty-state'));
+    return;
+  }
+
+  matches.forEach(m => grid.appendChild(createCard(m, type)));
+}
+
+function createCard(m, type) {
+  const home = m.home?.name || m.homeTeam?.name || m.home_name || m.homeName || 'الفريق الأول';
+  const away = m.away?.name || m.awayTeam?.name || m.away_name || m.awayName || 'الفريق الثاني';
+  const homeLogo = m.home?.logo || m.homeTeam?.logo || m.home_logo || m.homeLogo || '';
+  const awayLogo = m.away?.logo || m.awayTeam?.logo || m.away_logo || m.awayLogo || '';
+  const league = m.league?.name || m.league_name || m.leagueName || m.competition?.name || 'دوري';
+  const homeScore = m.home?.score ?? m.home_score ?? m.homeScore ?? m.score?.home ?? '';
+  const awayScore = m.away?.score ?? m.away_score ?? m.awayScore ?? m.score?.away ?? '';
+  const time = m.time || m.match_time || m.matchTime || m.date || m.timestamp || m.start_time;
+  const isLive = type === 'live' || m.status === 'live' || m.status === 'inplay' || m.is_live;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-league">
+      <span>${league}</span>
+      <span class="card-status ${isLive ? 'status-live' : 'status-upcoming'}">
+        ${isLive ? 'مباشر' : 'قادم'}
+      </span>
+    </div>
+    <div class="card-teams">
+      <div class="team">
+        ${homeLogo ? `<img src="${homeLogo}" alt="" onerror="this.style.display='none'">` : ''}
+        <span class="team-name">${home}</span>
+      </div>
+      <div class="score">
+        ${isLive && homeScore !== '' ? `${homeScore} - ${awayScore}` : '<span class="vs">VS</span>'}
+      </div>
+      <div class="team">
+        ${awayLogo ? `<img src="${awayLogo}" alt="" onerror="this.style.display='none'">` : ''}
+        <span class="team-name">${away}</span>
+      </div>
+    </div>
+    ${time ? `<div class="card-time">🕐 ${formatTime(time)}</div>` : ''}
+    <div class="card-actions">
+      <button class="btn-watch" ${isLive ? '' : 'disabled'}>
+        ${isLive ? '▶ مشاهدة الآن' : '⏳ لم تبدأ'}
+      </button>
+    </div>
+  `;
+
+  if (isLive) {
+    card.querySelector('.btn-watch').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPlayer(m);
+    });
+  }
+  return card;
+}
+
+/* ============ الدوريات ============ */
+async function loadLeagues() {
+  hide($('matches-section'));
+  show($('leagues-section'));
+  const data = await rapidGet('/leagues');
+  const leagues = Array.isArray(data) ? data : (data.leagues || data.data || data.result || []);
+  const grid = $('leagues-grid');
+  grid.innerHTML = '';
+  hide($('loading'));
+
+  if (!leagues.length) {
+    grid.innerHTML = '<p style="color:var(--text-dim)">لا توجد دوريات</p>';
+    return;
+  }
+
+  leagues.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-league">🏆</div>
+      <div style="font-weight:700;font-size:1rem;margin:8px 0">
+        ${l.name || l.league_name || l.leagueName || 'دوري'}
+      </div>
+      ${l.country ? `<div class="card-time">${l.country}</div>` : ''}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ============ المشغل ============ */
+async function openPlayer(match) {
+  currentMatch = match;
+  const home = match.home?.name || match.homeTeam?.name || match.home_name || match.homeName || 'الفريق الأول';
+  const away = match.away?.name || match.awayTeam?.name || match.away_name || match.awayName || 'الفريق الثاني';
+  const league = match.league?.name || match.league_name || match.leagueName || '';
+
+  $('player-title').textContent = `${home} vs ${away}`;
+  $('player-league').textContent = league;
+
+  show($('player-modal'));
+  show($('player-loading'));
+  hide($('player-error'));
+  destroyPlayer();
+
+  try {
+    const id = match.id || match.match_id || match.matchId || match.event_id;
+    let detail = match;
+    if (id) {
+      try { detail = await rapidGet(`/matches/${id}`); } catch {}
+    }
+
+    const streams = extractStreams(detail);
+    if (!streams.length) throw new Error('لا توجد روابط بث متاحة');
+
+    playStream(streams[0].url, streams);
+  } catch (e) {
+    hide($('player-loading'));
+    show($('player-error'));
+    $('player-error').querySelector('.player-error-sub').textContent = e.message;
+  }
+}
+
+function extractStreams(data) {
+  const streams = [];
+  const push = (url, label) => {
+    if (url && typeof url === 'string' && /^https?:\/\//.test(url)) {
+      streams.push({ url, label: label || 'سيرفر' });
+    }
+  };
+
+  const candidates = [
+    data.stream, data.stream_url, data.streamUrl,
+    data.embed, data.embed_url, data.embedUrl,
+    data.url, data.link, data.channel,
+    data?.streams, data?.sources, data?.servers,
+    data?.match?.stream, data?.data?.stream,
+  ];
+
+  candidates.forEach(c => {
+    if (!c) return;
+    if (typeof c === 'string') push(c);
+    else if (Array.isArray(c)) {
+      c.forEach((s, i) => {
+        if (typeof s === 'string') push(s, `سيرفر ${i + 1}`);
+        else if (s?.url) push(s.url, s.name || s.label || `سيرفر ${i + 1}`);
+        else if (s?.link) push(s.link, s.name || `سيرفر ${i + 1}`);
+        else if (s?.stream_url) push(s.stream_url, s.name || `سيرفر ${i + 1}`);
+      });
+    } else if (typeof c === 'object') {
+      if (c.url) push(c.url, c.name || 'سيرفر');
+      if (c.link) push(c.link, c.name || 'سيرفر');
+      if (c.stream_url) push(c.stream_url, c.name || 'سيرفر');
+    }
+  });
+
+  const seen = new Set();
+  return streams.filter(s => {
+    if (seen.has(s.url)) return false;
+    seen.add(s.url);
+    return true;
+  });
+}
+
+function playStream(url, allStreams) {
+  const video = $('video-player');
+  destroyPlayer();
+
+  const isHls = url.includes('.m3u8') || url.includes('m3u8');
+
+  const onReady = () => {
+    hide($('player-loading'));
+    hide($('player-error'));
+    video.play().catch(() => {});
+  };
+
+  const onError = () => {
+    hide($('player-loading'));
+    show($('player-error'));
+    renderServerButtons(allStreams);
+  };
+
+  video.addEventListener('error', onError, { once: true });
+
+  if (isHls && window.Hls && Hls.isSupported()) {
+    const hls = new Hls({
+      enableWorker: true,
+      lowLatencyMode: true,
+      backBufferLength: 90,
+    });
+    currentHls = hls;
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, onReady);
+    hls.on(Hls.Events.ERROR, (_, data) => {
+      if (data.fatal) onError();
+    });
+  } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url;
+    video.addEventListener('loadedmetadata', onReady, { once: true });
+  } else {
+    video.src = url;
+    video.addEventListener('loadedmetadata', onReady, { once: true });
+  }
+}
+
+function renderServerButtons(streams) {
+  const box = $('stream-servers');
+  box.innerHTML = '';
+  if (!streams.length) return;
+  streams.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = s.label || `سيرفر ${i + 1}`;
+    btn.onclick = () => {
+      hide($('player-error'));
+      show($('player-loading'));
+      playStream(s.url, streams);
+    };
+    box.appendChild(btn);
+  });
+}
+
+function destroyPlayer() {
+  if (currentHls) { currentHls.destroy(); currentHls = null; }
+  const video = $('video-player');
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+function closePlayer() {
+  destroyPlayer();
+  hide($('player-modal'));
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePlayer();
 });
 
-const openLogin = () => { $("#login").hidden = false; $("#loginForm").email.focus(); };
-const closeLogin = () => $("#login").hidden = true;
-addEventListener("keydown", e => { if (e.key === "Escape") closeLogin(); });
-$("#loginForm").onsubmit = async e => {
-  e.preventDefault();
-  const f = e.target, email = f.email.value, pass = f.pass.value, name = f.name.value.trim();
-  try {
-    if (e.submitter.value === "up") {
-      const { user } = await createUserWithEmailAndPassword(auth, email, pass);
-      await updateProfile(user, { displayName:name });
-      await set(ref(db,"users/" + user.uid), { name, email });
-      paintUser();
-    } else await signInWithEmailAndPassword(auth, email, pass);
-    f.reset(); closeLogin(); toast("أهلاً بك 👋");
-  } catch (err) { fail(err); }
-};
-
-function drawTabs() {
-  const t = { matches:["⚽","المباريات"], channels:["📺","القنوات"] };
-  $("#tabs").innerHTML = Object.entries(t).map(([k,[i,l]]) => `<button class="btn ${k===tab?"on":""}" data-act="tab" data-v="${k}">${i} ${l}</button>`).join("");
-  render();
-}
-
-const T = (n, l) => { const c = [...String(n || "")][0] || "?"; return `<div class="tm">${l && l.trim() ? `<img class="bi" src="${esc(l.trim())}" data-l="${esc(c)}" alt="" referrerpolicy="no-referrer">` : `<i class="bi">${esc(c)}</i>`}<b>${esc(n)}</b></div>`; };
-function cd(s, d) {
-  if (s === "live") return "🔥 جارية الآن"; if (s === "done") return "انتهت المباراة"; if (!d) return "";
-  const m = Math.floor((d - Date.now()) / 6e4); if (m <= 0) return "⏰ حان موعدها";
-  const dd = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
-  return "⏳ بعد " + (dd ? dd + " يوم " : "") + (h ? h + " س " : "") + (dd ? "" : m % 60 + " د");
-}
-const when = d => d ? d.toLocaleString("ar-EG", { weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) : "—";
-const mid = (m, s, d) => `<div class="mid"><span class="sc"><bdi>${esc(m.score || "VS")}</bdi></span>${s === "soon" && d ? `<small>${d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}</small>` : ""}</div>`;
-
-function matchCard(id, m) {
-  const s = st(m), d = D(m.time);
-  return `<article class="card ${s}" data-act="watch" data-v="matches/${id}" tabindex="0">
-    <div class="ct"><span class="lg">🏆 ${esc(m.league)}</span><span class="pl ${s}">${ST[s]}</span></div>
-    <div class="vs">${T(m.home,m.homeLogo)}${mid(m,s,d)}${T(m.away,m.awayLogo)}</div>
-    <div class="cf"><span>📅 ${esc(when(d))}</span><span>${cd(s,d)}</span></div>
-    <div class="acts"><button class="btn main">▶ شاهد الآن</button></div></article>`;
-}
-const chanCard = (id, c) => `<article class="card" data-act="watch" data-v="channels/${id}" tabindex="0">
-  <div class="ch"><i>📺</i><span>${esc(c.name)}<br><small style="color:var(--mute)">بث مباشر</small></span></div>
-  <div class="acts"><button class="btn main">▶ شاهد الآن</button></div></article>`;
-
-function stats() {
-  const ms = Object.values(allMatches()), n = new Date();
-  $("#sLive").textContent = ms.filter(m => st(m) === "live").length;
-  $("#sToday").textContent = ms.filter(m => { const d = D(m.time); return d && d.toDateString() === n.toDateString(); }).length;
-  $("#sChan").textContent = Object.keys(data.channels).length;
-}
-const empty = t => `<div class="empty"><i>⚽</i>${t}</div>`;
-
-function renderHome() {
-  const q = $("#q").value.trim().toLowerCase(), hit = (...a) => a.join(" ").toLowerCase().includes(q);
-  $("#filters").hidden = tab !== "matches";
-  let h = "";
-  if (tab === "matches") {
-    const all = Object.entries(allMatches()), cnt = k => all.filter(([,m]) => k === "all" || st(m) === k).length;
-    $("#filters").innerHTML = Object.entries({ all:"الكل", ...ST }).map(([k,t]) => `<button class="btn ${k===filter?"on":""}" data-act="filter" data-v="${k}">${t} (${cnt(k)})</button>`).join("");
-    const g = { live:[], soon:[], done:[] };
-    all.filter(([,m]) => hit(m.home,m.away,m.league)).forEach(e => g[st(e[1])].push(e));
-    const tm = m => String(m.time);
-    g.live.sort(([,a],[,b]) => tm(a).localeCompare(tm(b))); g.soon.sort(([,a],[,b]) => tm(a).localeCompare(tm(b))); g.done.sort(([,a],[,b]) => tm(b).localeCompare(tm(a)));
-    const H = { live:'<span class="dot"></span> مباشر الآن', soon:"⏳ لم تبدأ بعد", done:"✅ المباريات المنتهية" };
-    h = ["live","soon","done"].filter(k => (filter === "all" || filter === k) && g[k].length)
-      .map(k => `<section class="sec"><h2 class="sh ${k}">${H[k]}<em>${g[k].length}</em></h2><div class="grid">${g[k].map(([id,m]) => matchCard(id,m)).join("")}</div></section>`).join("");
-    if (!h) h = empty((loaded.matches || loaded.syncedMatches) ? "لا توجد مباريات حاليًا" : "جاري التحميل…");
-  } else {
-    const r = Object.entries(data.channels).filter(([,c]) => hit(c.name));
-    h = r.length ? `<div class="grid">${r.map(([id,c]) => chanCard(id,c)).join("")}</div>` : empty(loaded.channels ? "لا توجد قنوات حاليًا" : "جاري التحميل…");
+/* ============ التشغيل ============ */
+loadTab();
+setInterval(() => {
+  if (currentTab === 'live' && $('player-modal').classList.contains('hidden')) {
+    loadTab();
   }
-  $("#list").innerHTML = h;
-}
-
-function renderWatch() {
-  const [t, id] = cur;
-  const pool = t === "matches" ? allMatches() : data.channels;
-  const it = pool[id], b = $("#wInfo");
-  if (!it) { b.innerHTML = empty((loaded[t] || loaded.syncedMatches) ? "المحتوى غير موجود" : "جاري التحميل…"); $("#wTitle").textContent = ""; $("#wMore").innerHTML = ""; return; }
-  let more;
-  if (t === "matches") {
-    const s = st(it), d = D(it.time);
-    document.title = `${it.home} × ${it.away} | كورة بلس لايف`;
-    $("#wTitle").innerHTML = `<span class="pl ${s}">${ST[s]}</span> 🏆 ${esc(it.league)}`;
-    b.innerHTML = `<div class="vs">${T(it.home,it.homeLogo)}${mid(it,s,d)}${T(it.away,it.awayLogo)}</div><div class="cf"><span>📅 ${esc(when(d))}</span><span>${cd(s,d)}</span></div>`;
-    more = Object.entries(pool).filter(([k]) => k !== id).sort(([,a],[,c]) => OR[st(a)] - OR[st(c)]).slice(0,6).map(([k,m]) => matchCard(k,m));
-  } else {
-    document.title = `${it.name} | كورة بلس لايف`;
-    $("#wTitle").innerHTML = `📺 ${esc(it.name)}`;
-    b.innerHTML = `<div class="ch" style="margin:0"><i>📺</i><span>${esc(it.name)}</span></div>`;
-    more = Object.entries(data.channels).filter(([k]) => k !== id).slice(0,6).map(([k,c]) => chanCard(k,c));
-  }
-  $("#wMore").innerHTML = more.length ? `<section class="sec"><h2 class="sh">${t === "matches" ? "⚽ مباريات أخرى" : "📺 قنوات أخرى"}</h2><div class="grid">${more.join("")}</div></section>` : "";
-}
-
-function drawServers() {
-  const box = $("#servers");
-  if (curServers.length <= 1) { box.hidden = true; box.innerHTML = ""; return; }
-  box.hidden = false;
-  box.innerHTML = curServers.map((s, i) => `<button class="btn ${i === curServerIdx ? "on" : ""}" data-act="srv" data-v="${i}">${esc(s.name || `سيرفر ${i + 1}`)}</button>`).join("");
-}
-
-const setOv = h => { const o = $("#ov"); o.hidden = !h; o.innerHTML = h || ""; };
-const spin = '<div class="sp"></div><b>جاري تجهيز البث…</b>';
-function streamErr(k) {
-  lastErr = true;
-  const M = { auth:["🔒","سجّل الدخول لمشاهدة البث","login","تسجيل الدخول"], none:["🚫","لم يتم إضافة رابط بث لهذا المحتوى بعد","reload","تحديث"], bad:["⚠️","رابط البث غير صالح (لازم يكون https)","reload","تحديث"], generic:["📡","تعذّر تشغيل البث، قد يكون متوقفًا مؤقتًا","reload","إعادة المحاولة"] }[k];
-  setOv(`<div style="font-size:2.6rem">${M[0]}</div><b>${M[1]}</b><button class="btn main" data-act="${M[2]}">${M[3]}</button>`);
-}
-function stopMedia() { hls?.destroy(); hls = null; $("#media").innerHTML = ""; }
-
-async function loadStream() {
-  const my = ++tok; lastErr = false; stopMedia(); setOv(spin);
-  curServers = []; curServerIdx = 0; drawServers();
-  await authReady; if (my !== tok) return;
-  const [t, id] = cur;
-  let snap = null;
-  try {
-    if (t === "matches" && data.syncedMatches?.[id]) {
-      snap = (await get(ref(db, `${SYNC_ROOT}/streams/${id}`))).val();
-    }
-    if (!snap) snap = (await get(ref(db, `streams/${id}`))).val();
-  } catch (e) { if (my === tok) streamErr(/permission/i.test(e.code + e.message) ? "auth" : "generic"); return; }
-  if (my !== tok) return;
-  const list = Array.isArray(snap?.servers) ? snap.servers.filter(s => s && s.url) : [];
-  if (list.length) curServers = list;
-  else if (snap?.url) curServers = [{ name:"السيرفر الرئيسي", url:snap.url }];
-  if (!curServers.length) return streamErr("none");
-  drawServers();
-  play(curServers[0].url, my);
-}
-
-function ytId(u) {
-  const h = u.hostname.replace(/^www\.|^m\./, "");
-  if (h === "youtu.be") return u.pathname.slice(1) || null;
-  if (h === "youtube.com" || h === "youtube-nocookie.com") { if (u.pathname === "/watch") return u.searchParams.get("v"); const m = u.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]+)/); return m && m[1]; }
-  return null;
-}
-function play(url, my) {
-  let u; try { u = new URL(url); if (u.protocol !== "https:") throw 0; } catch { return streamErr("bad"); }
-  const alive = () => my === tok, media = $("#media"), p = u.pathname.toLowerCase();
-  if (/\.(m3u8|mp4|webm|ogv|mov)$/.test(p)) {
-    const v = document.createElement("video");
-    v.controls = v.autoplay = v.playsInline = true; media.appendChild(v);
-    v.onplaying = () => alive() && setOv(null);
-    v.onerror = () => alive() && streamErr("generic");
-    const go = () => v.play().catch(() => { v.muted = true; v.play().then(() => toast("البث يعمل بدون صوت، فعّل الصوت من المشغل")).catch(() => setOv(null)); });
-    if (/\.m3u8$/.test(p)) {
-      if (window.Hls && Hls.isSupported()) {
-        let r1 = 0, r2 = 0; hls = new Hls({ lowLatencyMode:true }); hls.loadSource(url); hls.attachMedia(v);
-        hls.on(Hls.Events.MANIFEST_PARSED, go);
-        hls.on(Hls.Events.ERROR, (_, d) => {
-          if (!d.fatal || !alive()) return;
-          if (d.type === Hls.ErrorTypes.NETWORK_ERROR && r1++ < 3) setTimeout(() => hls && hls.startLoad(), 1500);
-          else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && r2++ < 3) hls.recoverMediaError();
-          else streamErr("generic");
-        });
-      } else if (v.canPlayType("application/vnd.apple.mpegurl")) { v.src = url; go(); }
-      else streamErr("generic");
-    } else { v.src = url; go(); }
-  } else {
-    const id = ytId(u), f = document.createElement("iframe");
-    f.src = id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1` : url;
-    f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media"; f.allowFullscreen = true;
-    f.onload = () => alive() && setOv(null); media.appendChild(f);
-  }
-}
-
-function openWatch(t, id) {
-  if (cur && cur[0] === t && cur[1] === id) return;
-  cur = [t, id]; $("#home").hidden = true; $("#watch").hidden = false; scrollTo(0, 0);
-  renderWatch(); loadStream();
-}
-function closeWatch() {
-  if (!cur) return; cur = null; tok++; stopMedia(); curServers = []; drawServers(); document.title = TITLE;
-  $("#watch").hidden = true; $("#home").hidden = false; render();
-}
-function route() {
-  const m = location.hash.match(/^#watch\/(matches|channels)\/(.+)$/);
-  m ? openWatch(m[1], decodeURIComponent(m[2])) : closeWatch();
-}
-function render() { stats(); cur ? renderWatch() : renderHome(); }
-
-const toHome = () => { history.replaceState(null, "", location.pathname + location.search); route(); };
-document.addEventListener("click", async e => {
-  const el = e.target.closest("[data-act]"); if (!el) return;
-  const { act, v } = el.dataset;
-  if (act === "closeLogin" && e.target !== el) return;
-  try {
-    if (act === "tab") { tab = v; drawTabs(); }
-    else if (act === "filter") { filter = v; render(); }
-    else if (act === "watch") location.hash = "#watch/" + v;
-    else if (act === "back") toHome();
-    else if (act === "home") { tab = "matches"; drawTabs(); toHome(); scrollTo(0, 0); }
-    else if (act === "go") $("#list").scrollIntoView({ behavior:"smooth" });
-    else if (act === "reload") loadStream();
-    else if (act === "srv") {
-      const idx = Number(v);
-      if (!curServers[idx]) return;
-      curServerIdx = idx; drawServers();
-      const my = ++tok; lastErr = false; stopMedia(); setOv(spin);
-      play(curServers[idx].url, my);
-    }
-    else if (act === "login") openLogin();
-    else if (act === "closeLogin") closeLogin();
-    else if (act === "auth") auth.currentUser ? signOut(auth) : openLogin();
-    else if (act === "full") {
-      const s = $("#stage"); if (document.fullscreenElement) document.exitFullscreen();
-      else if (s.requestFullscreen) s.requestFullscreen(); else $("#media video")?.webkitEnterFullscreen?.();
-    }
-    else if (act === "share") {
-      if (navigator.share) navigator.share({ title:document.title, url:location.href }).catch(() => {});
-      else { await navigator.clipboard.writeText(location.href); toast("تم نسخ الرابط 🔗"); }
-    }
-  } catch (err) { fail(err); }
-});
-document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("article[data-act]")) { e.preventDefault(); e.target.click(); } });
-$("#q").oninput = render;
-addEventListener("hashchange", route);
-setInterval(render, 60000);
-drawTabs(); route();
+}, 60000);
 </script>
 </body>
 </html>
