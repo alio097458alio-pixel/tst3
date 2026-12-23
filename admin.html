@@ -41,6 +41,12 @@ nav button.on{background:linear-gradient(135deg,var(--pitch),var(--pitch2));colo
 .badge-cnt{background:var(--live);color:#fff;border-radius:99px;padding:1px 7px;font-size:.72rem;font-weight:900}
 
 .row{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.day-group{margin-bottom:22px}
+.day-title{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 14px;background:rgba(255,201,60,.08);border:1px solid var(--gold);
+  border-radius:12px;margin-bottom:12px;font-weight:900;color:var(--gold)}
+.day-title .cnt{background:var(--gold);color:#14281b;border-radius:99px;
+  padding:2px 12px;font-size:.8rem;font-weight:900}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
 .board{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:800;margin:12px 0;font-size:.9rem}
 .badge-img,.badge-txt{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--gold)}
@@ -116,16 +122,120 @@ const db = getDatabase(app);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CLEANUP_DAYS = 3;
-const AUTO_FETCH_INTERVAL = 5 * 60 * 1000; // 5 دقائق
+const LIVE_REFRESH_INTERVAL = 60 * 1000; // كل دقيقة
 
 const data = { matches:{}, channels:{}, users:{}, blocked:{}, requests:{}, streams:{}, settings:{} };
 let tab = "matches", admin = false, editId = null, tt;
-let autoFetchTimer = null;
-let autoFetchEnabled = false;
+let liveRefreshTimer = null;
+let liveRefreshEnabled = false;
 
 const STATUS = { live:"مباشر الآن", soon:"لم تبدأ", done:"انتهت" };
 const LANGS = { ar:"عربي", en:"إنجليزي", fr:"فرنسي", es:"إسباني", multi:"متعدد" };
 
+/* ================================================================
+   جداول الأسماء العربية
+   ================================================================ */
+const TEAM_AR = {
+  "Manchester United":"مانشستر يونايتد","Manchester City":"مانشستر سيتي","Liverpool":"ليفربول",
+  "Chelsea":"تشيلسي","Arsenal":"أرسنال","Tottenham Hotspur":"توتنهام","Tottenham":"توتنهام",
+  "Newcastle United":"نيوكاسل يونايتد","Newcastle":"نيوكاسل","Aston Villa":"أستون فيلا",
+  "West Ham United":"وست هام","West Ham":"وست هام","Brighton":"برايتون",
+  "Brighton & Hove Albion":"برايتون","Everton":"إيفرتون","Fulham":"فولهام",
+  "Crystal Palace":"كريستال بالاس","Wolverhampton":"وولفرهامبتون","Wolves":"وولفرهامبتون",
+  "Nottingham Forest":"نوتنغهام فورست","Bournemouth":"بورنموث","Brentford":"برينتفورد",
+  "Leicester City":"ليستر سيتي","Leicester":"ليستر سيتي","Southampton":"ساوثهامبتون",
+  "Ipswich Town":"إيبسويتش","Ipswich":"إيبسويتش",
+  "Real Madrid":"ريال مدريد","Barcelona":"برشلونة","Atletico Madrid":"أتلتيكو مدريد",
+  "Atlético Madrid":"أتلتيكو مدريد","Sevilla":"إشبيلية","Valencia":"فالنسيا",
+  "Real Sociedad":"ريال سوسيداد","Athletic Bilbao":"أتلتيك بلباو","Athletic Club":"أتلتيك بلباو",
+  "Real Betis":"ريال بيتيس","Villarreal":"فياريال","Getafe":"خيتافي","Osasuna":"أوساسونا",
+  "Celta Vigo":"سيلتا فيغو","Rayo Vallecano":"رايو فايكانو","Mallorca":"مايوركا",
+  "Girona":"جيرونا","Alaves":"ألافيس",
+  "Bayern Munich":"بايرن ميونخ","Bayern München":"بايرن ميونخ","Borussia Dortmund":"بوروسيا دورتموند",
+  "RB Leipzig":"لايبزيغ","Bayer Leverkusen":"باير ليفركوزن","Eintracht Frankfurt":"آينتراخت فرانكفورت",
+  "Hoffenheim":"هوفنهايم","Stuttgart":"شتوتغارت","Wolfsburg":"فولفسبورغ","Freiburg":"فرايبورغ",
+  "Mainz":"ماينز","Augsburg":"أوغسبورغ","Werder Bremen":"فيردر بريمن","Union Berlin":"يونيون برلين",
+  "Borussia Monchengladbach":"بوروسيا مونشنغلادباخ",
+  "Juventus":"يوفنتوس","Inter Milan":"إنتر ميلان","Inter":"إنتر ميلان",
+  "AC Milan":"ميلان","Milan":"ميلان","Napoli":"نابولي","Roma":"روما","AS Roma":"روما",
+  "Lazio":"لاتسيو","Atalanta":"أتالانتا","Fiorentina":"فيورنتينا","Bologna":"بولونيا",
+  "Torino":"تورينو","Udinese":"أودينيزي","Sassuolo":"ساسولو","Genoa":"جنوى","Cagliari":"كالياري",
+  "Paris Saint-Germain":"باريس سان جيرمان","PSG":"باريس سان جيرمان","Marseille":"مارسيليا",
+  "Lyon":"ليون","Monaco":"موناكو","Lille":"ليل","Nice":"نيس","Rennes":"رين","Lens":"لانس","Nantes":"نانت",
+  "Al Ahly":"الأهلي","Zamalek":"الزمالك","Pyramids":"بيراميدز",
+  "Espérance":"الترجي","Esperance":"الترجي","Wydad":"الوداد","Raja":"الرجاء",
+  "Al Hilal":"الهلال","Al Nassr":"النصر","Al Ittihad":"الاتحاد","Al Ahli":"الأهلي السعودي",
+  "Persepolis":"برسبوليس","Esteghlal":"استقلال",
+  "Benfica":"بنفيكا","Porto":"بورتو","Sporting CP":"سبورتينغ لشبونة",
+  "Ajax":"أياكس","PSV":"آيندهوفن","Feyenoord":"فينورد",
+  "Celtic":"سلتيك","Rangers":"رينجرز",
+  "Galatasaray":"غلطة سراي","Fenerbahce":"فنربخشة","Besiktas":"بشكتاش",
+  "Club Brugge":"كلوب بروج","Anderlecht":"أندرلخت",
+  "Red Star Belgrade":"النجم الأحمر","Dinamo Zagreb":"دينامو زغرب",
+  "Sparta Prague":"سبارتا براغ","Slavia Prague":"سلافيا براغ",
+  "Shakhtar Donetsk":"شاختار دونيتسك","Dynamo Kyiv":"دينامو كييف",
+  "Zenit":"زينيت","CSKA Moscow":"سسكا موسكو","Spartak Moscow":"سبارتاك موسكو",
+  "Boca Juniors":"بوكا جونيورز","River Plate":"ريفر بليت","Flamengo":"فلامنغو",
+  "Palmeiras":"بالميراس","Santos":"سانتوس","Corinthians":"كورينثيانز","São Paulo":"ساو باولو",
+  "Inter Miami":"إنتر ميامي","LA Galaxy":"لوس أنجلوس غالاكسي",
+  "Mexico":"المكسيك","USA":"الولايات المتحدة","Brazil":"البرازيل","Argentina":"الأرجنتين",
+  "France":"فرنسا","Germany":"ألمانيا","Spain":"إسبانيا","England":"إنجلترا","Italy":"إيطاليا",
+  "Portugal":"البرتغال","Netherlands":"هولندا","Egypt":"مصر","Morocco":"المغرب",
+  "Saudi Arabia":"السعودية","Tunisia":"تونس","Algeria":"الجزائر","Qatar":"قطر",
+  "UAE":"الإمارات","Jordan":"الأردن","Iraq":"العراق","Lebanon":"لبنان","Syria":"سوريا",
+  "Palestine":"فلسطين","Yemen":"اليمن","Kuwait":"الكويت","Bahrain":"البحرين",
+  "Oman":"عمان","Sudan":"السودان","Libya":"ليبيا"
+};
+
+const LEAGUE_AR = {
+  "Premier League":"الدوري الإنجليزي الممتاز","English Premier League":"الدوري الإنجليزي الممتاز",
+  "La Liga":"الدوري الإسباني","LaLiga":"الدوري الإسباني","Segunda División":"الدرجة الثانية الإسبانية",
+  "Serie A":"الدوري الإيطالي","Bundesliga":"الدوري الألماني","Ligue 1":"الدوري الفرنسي",
+  "Champions League":"دوري أبطال أوروبا","UEFA Champions League":"دوري أبطال أوروبا",
+  "Europa League":"الدوري الأوروبي","UEFA Europa League":"الدوري الأوروبي",
+  "Conference League":"دوري المؤتمر الأوروبي",
+  "FA Cup":"كأس إنجلترا","Copa del Rey":"كأس ملك إسبانيا","Coppa Italia":"كأس إيطاليا",
+  "DFB Pokal":"كأس ألمانيا","Coupe de France":"كأس فرنسا",
+  "Carabao Cup":"كأس الرابطة الإنجليزية","EFL Cup":"كأس الرابطة الإنجليزية",
+  "Community Shield":"درع المجتمع","Super Cup":"كأس السوبر",
+  "Club World Cup":"كأس العالم للأندية","FIFA Club World Cup":"كأس العالم للأندية",
+  "World Cup":"كأس العالم","Euro":"كأس الأمم الأوروبية","UEFA Euro":"كأس الأمم الأوروبية",
+  "Copa America":"كوبا أمريكا","Africa Cup of Nations":"كأس الأمم الأفريقية","AFCON":"كأس الأمم الأفريقية",
+  "CAF Champions League":"دوري أبطال أفريقيا","CAF Confederation Cup":"كأس الكونفدرالية الأفريقية",
+  "AFC Champions League":"دوري أبطال آسيا",
+  "Saudi Pro League":"الدوري السعودي للمحترفين","Egyptian Premier League":"الدوري المصري الممتاز",
+  "Botola Pro":"البطولة المغربية","Botola":"البطولة المغربية",
+  "Tunisian Ligue 1":"الدوري التونسي","Qatar Stars League":"دوري نجوم قطر",
+  "UAE Pro League":"الدوري الإماراتي","Jordanian Pro League":"الدوري الأردني",
+  "Iraqi Premier League":"الدوري العراقي",
+  "Turkish Super Lig":"الدوري التركي","Süper Lig":"الدوري التركي",
+  "Eredivisie":"الدوري الهولندي","Primeira Liga":"الدوري البرتغالي",
+  "Scottish Premiership":"الدوري الاسكتلندي","MLS":"الدوري الأمريكي",
+  "Brasileirao":"الدوري البرازيلي","Brasileirão":"الدوري البرازيلي",
+  "Argentine Primera Division":"الدوري الأرجنتيني","Liga MX":"الدوري المكسيكي"
+};
+
+function translateTeam(name) {
+  if (!name) return "فريق";
+  const key = String(name).trim();
+  if (TEAM_AR[key]) return TEAM_AR[key];
+  for (const [en, ar] of Object.entries(TEAM_AR)) {
+    if (key.toLowerCase().includes(en.toLowerCase())) return ar;
+  }
+  return key;
+}
+
+function translateLeague(name) {
+  if (!name) return "دوري";
+  const key = String(name).trim();
+  if (LEAGUE_AR[key]) return LEAGUE_AR[key];
+  for (const [en, ar] of Object.entries(LEAGUE_AR)) {
+    if (key.toLowerCase().includes(en.toLowerCase())) return ar;
+  }
+  return key;
+}
+
+/* ============ أدوات ============ */
 const toast = (m, bad) => {
   const t = $("#toast"); t.textContent = m; t.className = "show" + (bad ? " bad" : "");
   clearTimeout(tt); tt = setTimeout(() => t.className = "", 3200);
@@ -144,6 +254,30 @@ const logo = (name, url) => {
     : `<i class="badge-txt" style="background:${bg}">${ch}</i>`;
 };
 
+/* تاريخ اليوم بصيغة YYYY-MM-DD */
+function todayStr(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+/* تنسيق التاريخ بالعربي */
+function formatDateAr(dateStr) {
+  if (!dateStr) return "";
+  try {
+    const d = new Date(dateStr + "T00:00:00");
+    const today = todayStr(0);
+    const tomorrow = todayStr(1);
+    const yesterday = todayStr(-1);
+    if (dateStr === today) return "اليوم";
+    if (dateStr === tomorrow) return "غداً";
+    if (dateStr === yesterday) return "أمس";
+    return d.toLocaleDateString("ar-EG", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  } catch { return dateStr; }
+}
+
+/* ============ السيرفرات ============ */
 function getServers(id) {
   const raw = data.streams[id];
   if (!raw) return [];
@@ -154,9 +288,7 @@ function getServers(id) {
   return list;
 }
 
-/* ================================================================
-   RapidAPI — جلب المباريات
-   ================================================================ */
+/* ============ RapidAPI ============ */
 async function rapidGet(endpoint, params = {}) {
   const url = new URL(`https://${RAPIDAPI_HOST}${endpoint}`);
   Object.entries(params).forEach(([k, v]) => {
@@ -177,39 +309,37 @@ async function rapidGet(endpoint, params = {}) {
   return res.json();
 }
 
-function extractMatches(data) {
-  if (Array.isArray(data)) return data;
-  if (Array.isArray(data?.matches)) return data.matches;
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.result)) return data.result;
+function extractMatches(d) {
+  if (Array.isArray(d)) return d;
+  if (Array.isArray(d?.matches)) return d.matches;
+  if (Array.isArray(d?.data)) return d.data;
+  if (Array.isArray(d?.result)) return d.result;
   return [];
 }
 
 /* تحويل مباراة API → صيغة Firebase */
-function mapAPIMatchToFirebase(m, fallbackStatus) {
-  // الحالة: live / soon / done
+function mapAPIMatch(m, fallbackStatus) {
   let status = fallbackStatus || "soon";
   if (m.status === "live" || m.status === "inplay" || m.is_live) status = "live";
   else if (m.status === "finished" || m.status === "ft" || m.status === "ended") status = "done";
 
-  // الوقت: Unix timestamp → datetime-local (YYYY-MM-DDTHH:MM)
   let timeStr = "";
+  let dateStr = todayStr(0);
   if (m.match_time || m.time || m.timestamp) {
     const ts = Number(m.match_time || m.time || m.timestamp);
     if (!isNaN(ts)) {
       const d = new Date(ts * 1000);
       const pad = n => String(n).padStart(2, "0");
-      timeStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      dateStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      timeStr = `${dateStr}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
   }
 
-  // النتيجة
   let score = "";
   if (m.homeTeamScore !== undefined && m.awayTeamScore !== undefined) {
     score = `${m.homeTeamScore} - ${m.awayTeamScore}`;
   }
 
-  // السيرفرات — الـ API يعيد servers كمصفوفة
   const rawServers = m.servers || m.streams || m.sources || [];
   const servers = [];
   if (Array.isArray(rawServers)) {
@@ -226,11 +356,12 @@ function mapAPIMatchToFirebase(m, fallbackStatus) {
   }
 
   return {
-    home: m.home_team_name || m.home_name || "الفريق الأول",
-    away: m.away_team_name || m.away_name || "الفريق الثاني",
+    date: dateStr,
+    home: translateTeam(m.home_team_name || m.home_name || "الفريق الأول"),
+    away: translateTeam(m.away_team_name || m.away_name || "الفريق الثاني"),
     homeLogo: m.home_team_logo || m.home_logo || "",
     awayLogo: m.away_team_logo || m.away_logo || "",
-    league: m.league_name || m.league || "دوري",
+    league: translateLeague(m.league_name || m.league || "دوري"),
     time: timeStr,
     score: score,
     status: status,
@@ -238,118 +369,191 @@ function mapAPIMatchToFirebase(m, fallbackStatus) {
   };
 }
 
-/* جلب الكل (مباشر + قادم + غد) وكتابة في Firebase */
+/* ================================================================
+   جلب الكل (مباشر + قادم + غد) وحفظ في مجلدات يوم بيوم
+   المسار: matches/YYYY-MM-DD/{id}
+   ================================================================ */
 async function fetchAndStoreAll() {
-  toast("🔄 جاري جلب المباريات من API...");
+  toast("🔄 جاري جلب المباريات...");
   const updates = {};
   let total = 0;
 
-  // 1. المباشر
-  try {
-    const liveData = await rapidGet("/matches", { status: "live", page: 1 });
-    const liveMatches = extractMatches(liveData);
-    for (const m of liveMatches) {
-      const id = push(ref(db, "matches")).key;
-      const fb = mapAPIMatchToFirebase(m, "live");
-      const { servers, ...matchData } = fb;
-      updates[`matches/${id}`] = matchData;
-      if (servers.length) {
-        updates[`streams/${id}`] = { url: servers[0].url, servers };
-      }
-      total++;
-    }
-  } catch (e) {
-    console.warn("فشل جلب المباشر:", e);
-  }
+  const sources = [
+    { params: { status: "live", page: 1 }, fallback: "live" },
+    { params: { status: "vs", page: 1 }, fallback: "soon" },
+    { params: { date: dateToDDMMYYYY(1), page: 1 }, fallback: "soon" }
+  ];
 
-  // 2. القادم
-  try {
-    const soonData = await rapidGet("/matches", { status: "vs", page: 1 });
-    const soonMatches = extractMatches(soonData);
-    for (const m of soonMatches) {
-      const id = push(ref(db, "matches")).key;
-      const fb = mapAPIMatchToFirebase(m, "soon");
-      const { servers, ...matchData } = fb;
-      updates[`matches/${id}`] = matchData;
-      if (servers.length) {
-        updates[`streams/${id}`] = { url: servers[0].url, servers };
-      }
-      total++;
-    }
-  } catch (e) {
-    console.warn("فشل جلب القادم:", e);
-  }
+  for (const src of sources) {
+    try {
+      const raw = await rapidGet("/matches", src.params);
+      const matches = extractMatches(raw);
+      for (const m of matches) {
+        const id = push(ref(db, "matches")).key;
+        const fb = mapAPIMatch(m, src.fallback);
+        const dateKey = fb.date || todayStr(0);
+        const { servers, date, ...matchData } = fb;
 
-  // 3. الغد
-  try {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const pad = n => String(n).padStart(2, "0");
-    const dateStr = `${pad(tomorrow.getDate())}${pad(tomorrow.getMonth()+1)}${tomorrow.getFullYear()}`;
-
-    const tomorrowData = await rapidGet("/matches", { date: dateStr, page: 1 });
-    const tomorrowMatches = extractMatches(tomorrowData);
-    for (const m of tomorrowMatches) {
-      const id = push(ref(db, "matches")).key;
-      const fb = mapAPIMatchToFirebase(m, "soon");
-      const { servers, ...matchData } = fb;
-      updates[`matches/${id}`] = matchData;
-      if (servers.length) {
-        updates[`streams/${id}`] = { url: servers[0].url, servers };
+        // حفظ المباراة في مجلد اليوم
+        updates[`matches/${dateKey}/${id}`] = matchData;
+        if (servers.length) {
+          updates[`streams/${id}`] = { url: servers[0].url, servers };
+        }
+        total++;
       }
-      total++;
+    } catch (e) {
+      console.warn("فشل جلب مصدر:", src.params, e);
     }
-  } catch (e) {
-    console.warn("فشل جلب الغد:", e);
   }
 
   if (total === 0) {
-    toast("⚠️ لم يتم جلب أي مباريات — تحقق من الاشتراك أو المفتاح", true);
+    toast("⚠️ لم يتم جلب أي مباريات — تحقق من المفتاح أو الاشتراك", true);
     return 0;
   }
 
   await update(ref(db), updates);
-  toast(`✅ تم جلب ${total} مباراة وحفظها في Firebase`);
+  toast(`✅ تم جلب ${total} مباراة وحفظها يوم بيوم`);
   return total;
 }
 
-/* تحديث تلقائي */
-function startAutoFetch() {
-  if (autoFetchTimer) return;
-  autoFetchEnabled = true;
-  autoFetchTimer = setInterval(async () => {
-    if (!admin) return;
-    try {
-      // فقط المباشر — عشان نخفف الطلبات
-      const liveData = await rapidGet("/matches", { status: "live", page: 1 });
-      const liveMatches = extractMatches(liveData);
-      if (liveMatches.length) {
-        const updates = {};
-        for (const m of liveMatches) {
-          // نبحث عن مباراة موجودة بنفس الفرق
-          const existing = Object.entries(data.matches).find(([, x]) =>
-            x.home === m.home_team_name && x.away === m.away_team_name
-          );
-          if (existing) {
-            // تحديث النتيجة والحالة فقط
-            const [id, old] = existing;
-            let score = old.score;
-            if (m.homeTeamScore !== undefined && m.awayTeamScore !== undefined) {
-              score = `${m.homeTeamScore} - ${m.awayTeamScore}`;
-            }
-            updates[`matches/${id}/score`] = score;
-            updates[`matches/${id}/status`] = "live";
-          }
-        }
-        if (Object.keys(updates).length) await update(ref(db), updates);
-      }
-    } catch (e) { console.warn("autoFetch:", e); }
-  }, AUTO_FETCH_INTERVAL);
+/* DDMMYYYY لتاريخ الغد */
+function dateToDDMMYYYY(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const pad = n => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}${pad(d.getMonth()+1)}${d.getFullYear()}`;
 }
 
-function stopAutoFetch() {
-  if (autoFetchTimer) { clearInterval(autoFetchTimer); autoFetchTimer = null; }
-  autoFetchEnabled = false;
+/* ================================================================
+   تحديث المباشر كل دقيقة (نتيجة + حالة)
+   ================================================================ */
+async function refreshLiveMatches() {
+  if (!admin) return;
+  try {
+    const raw = await rapidGet("/matches", { status: "live", page: 1 });
+    const matches = extractMatches(raw);
+    if (!matches.length) return;
+
+    const updates = {};
+    let updated = 0;
+
+    // فلترة المباريات الموجودة في data.matches (التي هي الآن {date:{id:match}})
+    const allMatches = flattenMatches();
+
+    for (const m of matches) {
+      const homeAr = translateTeam(m.home_team_name || m.home_name);
+      const awayAr = translateTeam(m.away_team_name || m.away_name);
+
+      // البحث عن مباراة مطابقة
+      const found = allMatches.find(({ m: x }) =>
+        x.home === homeAr && x.away === awayAr &&
+        (x.status === "live" || x.status === "soon")
+      );
+      if (!found) continue;
+
+      const { date, id } = found;
+      let score = found.m.score;
+      if (m.homeTeamScore !== undefined && m.awayTeamScore !== undefined) {
+        score = `${m.homeTeamScore} - ${m.awayTeamScore}`;
+      }
+
+      // كشف انتهاء المباراة
+      let newStatus = "live";
+      if (m.status === "finished" || m.status === "ft" || m.status === "ended") {
+        newStatus = "done";
+      } else if (m.is_live || m.status === "live" || m.status === "inplay") {
+        newStatus = "live";
+      }
+
+      updates[`matches/${date}/${id}/score`] = score;
+      updates[`matches/${date}/${id}/status`] = newStatus;
+      updated++;
+    }
+
+    if (updated > 0) {
+      await update(ref(db), updates);
+      console.log(`🔄 تحديث ${updated} مباراة مباشرة`);
+    }
+  } catch (e) {
+    console.warn("refreshLive:", e);
+  }
+}
+
+/* تحويل data.matches من {date:{id:match}} إلى مصفوفة مسطحة */
+function flattenMatches() {
+  const arr = [];
+  for (const [date, dayObj] of Object.entries(data.matches || {})) {
+    if (typeof dayObj === "object" && dayObj) {
+      for (const [id, m] of Object.entries(dayObj)) {
+        if (m && typeof m === "object") arr.push({ date, id, m });
+      }
+    }
+  }
+  return arr;
+}
+
+function startLiveRefresh() {
+  if (liveRefreshTimer) return;
+  liveRefreshEnabled = true;
+  liveRefreshTimer = setInterval(refreshLiveMatches, LIVE_REFRESH_INTERVAL);
+  toast("▶️ تم تشغيل التحديث التلقائي (كل دقيقة)");
+}
+
+function stopLiveRefresh() {
+  if (liveRefreshTimer) { clearInterval(liveRefreshTimer); liveRefreshTimer = null; }
+  liveRefreshEnabled = false;
+  toast("⏹️ تم إيقاف التحديث التلقائي");
+}
+
+/* ================================================================
+   حذف كل المباريات المخزنة
+   ================================================================ */
+async function deleteAllMatches() {
+  if (!confirm("⚠️ هل أنت متأكد؟ سيتم حذف كل المباريات والسيرفرات والطلبات. لا يمكن التراجع!")) return;
+  if (!confirm("تأكيد أخير: حذف كل شيء؟")) return;
+  toast("🧹 جاري الحذف...");
+  try {
+    await update(ref(db), {
+      matches: null,
+      streams: null,
+      requests: null
+    });
+    toast("✅ تم حذف كل المباريات المخزنة");
+  } catch (e) {
+    fail(e);
+  }
+}
+
+/* ================================================================
+   تنظيف القديم (أقدم من N أيام)
+   ================================================================ */
+async function autoCleanup() {
+  const ups = {}, limit = CLEANUP_DAYS * 864e5;
+  let count = 0;
+
+  for (const { date, id, m } of flattenMatches()) {
+    const d = new Date(m.time || date);
+    if (!isNaN(d) && Date.now() - d > limit) {
+      ups[`matches/${date}/${id}`] = null;
+      ups[`streams/${id}`] = null;
+      ups[`requests/${id}`] = null;
+      count++;
+    }
+  }
+
+  // حذف مجلدات الأيام الفارغة
+  for (const [date, dayObj] of Object.entries(data.matches || {})) {
+    if (date && typeof dayObj === "object" && Object.keys(dayObj).length === 0) {
+      ups[`matches/${date}`] = null;
+    }
+  }
+
+  if (count) {
+    await update(ref(db), ups);
+    toast(`✅ تم حذف ${count} مباراة قديمة`);
+  } else {
+    toast(`قاعدة البيانات نظيفة — لا توجد مباريات أقدم من ${CLEANUP_DAYS} أيام`);
+  }
 }
 
 /* ============ الدخول ============ */
@@ -365,7 +569,7 @@ function enter() {
 }
 
 $("#authBtn").onclick = () => {
-  stopAutoFetch();
+  stopLiveRefresh();
   sessionStorage.removeItem("kpAdmin");
   location.reload();
 };
@@ -395,7 +599,7 @@ function drawTabs() {
   if (!$("#edit").matches(":focus-within")) renderForm();
 }
 
-/* ============ نموذج الإضافة/التعديل ============ */
+/* ============ نموذج ============ */
 function srvRowHTML(s = {}) {
   return `<div class="srv-row">
     <input class="srv-name" placeholder="اسم السيرفر (مثال: FHD 1)" value="${esc(s.name || "")}">
@@ -405,8 +609,8 @@ function srvRowHTML(s = {}) {
   </div>`;
 }
 
-function renderForm(v = {}, id = null) {
-  editId = id;
+function renderForm(v = {}, id = null, dateKey = null) {
+  editId = id ? { id, date: dateKey } : null;
   const f = $("#edit");
   f.hidden = !admin || ["users","requests"].includes(tab);
   if (f.hidden) return;
@@ -415,16 +619,16 @@ function renderForm(v = {}, id = null) {
   if (tab === "matches") {
     const srvs = v.servers?.length ? v.servers : (v.url ? [{ name:"سيرفر 1", lang:"ar", url:v.url }] : [{ name:"سيرفر 1", lang:"ar", url:"" }]);
     f.innerHTML = `
-      <h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل المباراة والسيرفرات" : "➕ إضافة مباراة جديدة"}</h3>
+      <h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل المباراة" : "➕ إضافة مباراة جديدة"}</h3>
 
-      <!-- زر جلب من API -->
       <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;
                   padding:12px;background:rgba(255,201,60,.06);border:1px dashed var(--gold);border-radius:12px">
-        <b style="color:var(--gold);font-size:.9rem">🤖 جلب تلقائي من RapidAPI:</b>
-        <button type="button" class="gold sm" data-act="fetchAPI">🔄 جلب المباريات الآن</button>
-        <button type="button" class="sm" data-act="toggleAuto">${autoFetchEnabled ? "⏹️ إيقاف التحديث التلقائي" : "▶️ تشغيل التحديث التلقائي"}</button>
+        <b style="color:var(--gold);font-size:.9rem">🤖 أدوات RapidAPI:</b>
+        <button type="button" class="gold sm" data-act="fetchAPI">🔄 جلب المباشر + اليوم + الغد</button>
+        <button type="button" class="sm" data-act="toggleRefresh">${liveRefreshEnabled ? "⏹️ إيقاف تحديث المباشر" : "▶️ تشغيل تحديث المباشر"}</button>
+        <button type="button" class="danger sm" data-act="deleteAll">🗑️ حذف كل المباريات</button>
         <span style="font-size:.75rem;color:var(--mute);flex-basis:100%">
-          يجلب المباشر + القادم + الغد ويكتبها في Firebase. التحديث التلقائي كل 5 دقائق.
+          الحفظ يوم بيوم: matches/YYYY-MM-DD/id • تحديث المباشر كل دقيقة • يحوّل الأسماء للعربية تلقائياً
         </span>
       </div>
 
@@ -437,7 +641,7 @@ function renderForm(v = {}, id = null) {
       </div>
       <div style="margin:10px 0">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <b style="color:var(--gold);font-size:.9rem">📡 سيرفرات البث (تبديل تلقائي بنفس اللغة)</b>
+          <b style="color:var(--gold);font-size:.9rem">📡 سيرفرات البث</b>
           <button type="button" class="sm" data-act="addSrv">➕ إضافة سيرفر</button>
         </div>
         <div id="srvInputs">${srvs.map(srvRowHTML).join("")}</div>
@@ -454,16 +658,16 @@ function renderForm(v = {}, id = null) {
     f.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold)">⚙️ التحكم في خلفية الملعب والإعلان</h3>
       <div class="fg">
         ${i("شريط الإعلان العاجل (اتركه فارغاً لإخفائه)","news",`value="${esc(data.settings.news||"")}"`,"w")}
-        ${i("رابط صورة الملعب العرضية في أعلى الموقع (https://...)","heroBg",`type="url" value="${esc(data.settings.heroBg||"")}"`,"w")}
+        ${i("رابط صورة الملعب العرضية (https://...)","heroBg",`type="url" value="${esc(data.settings.heroBg||"")}"`,"w")}
       </div>
       <div class="acts">
         <button class="main">💾 حفظ الإعدادات</button>
-        <button type="button" class="danger" data-act="cleanNow">🧹 تنظيف المباريات القديمة (أكثر من ${CLEANUP_DAYS} أيام)</button>
+        <button type="button" class="danger" data-act="cleanNow">🧹 حذف الأقدم من ${CLEANUP_DAYS} أيام</button>
       </div>`;
   }
 }
 
-/* ============ حفظ النموذج ============ */
+/* ============ حفظ ============ */
 $("#edit").onsubmit = async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -471,103 +675,137 @@ $("#edit").onsubmit = async e => {
   try {
     if (tab === "settings") {
       await set(ref(db, "settings"), { news: v.news || null, heroBg: v.heroBg || null });
-      toast("تم حفظ الإعدادات وخلفية الملعب ✅");
+      toast("تم حفظ الإعدادات ✅");
     } else if (tab === "matches") {
-      const id = editId || push(ref(db, "matches")).key;
+      const id = editId?.id || push(ref(db, "matches")).key;
+      const dateKey = (v.time || todayStr(0)).slice(0, 10);
       const servers = [...document.querySelectorAll("#srvInputs .srv-row")].map(r => ({
         name: r.querySelector(".srv-name").value.trim() || "سيرفر",
         lang: r.querySelector(".srv-lang").value || "ar",
         url: r.querySelector(".srv-url").value.trim()
       })).filter(s => s.url);
-      await update(ref(db), {
-        [`matches/${id}`]: { home:v.home, away:v.away, league:v.league, time:v.time, score:v.score, status:v.status, homeLogo:v.homeLogo||null, awayLogo:v.awayLogo||null },
+
+      const updates = {
+        [`matches/${dateKey}/${id}`]: {
+          home: v.home, away: v.away, league: v.league,
+          time: v.time, score: v.score, status: v.status,
+          homeLogo: v.homeLogo || null, awayLogo: v.awayLogo || null
+        },
         [`streams/${id}`]: servers.length ? { url: servers[0].url, servers } : null,
         [`requests/${id}`]: null
-      });
-      renderForm(); toast("تم الحفظ ✅");
+      };
+
+      // لو التاريخ اتغير، احذف من المجلد القديم
+      if (editId?.date && editId.date !== dateKey) {
+        updates[`matches/${editId.date}/${id}`] = null;
+      }
+
+      await update(ref(db), updates);
+      renderForm();
+      toast("تم الحفظ ✅");
     } else if (tab === "channels") {
-      const id = editId || push(ref(db, "channels")).key;
-      await update(ref(db), { [`channels/${id}`]: { name:v.name }, [`streams/${id}`]: v.url ? { url:v.url } : null });
-      renderForm(); toast("تم الحفظ ✅");
+      const id = editId?.id || push(ref(db, "channels")).key;
+      await update(ref(db), {
+        [`channels/${id}`]: { name: v.name },
+        [`streams/${id}`]: v.url ? { url: v.url } : null
+      });
+      renderForm();
+      toast("تم الحفظ ✅");
     }
   } catch (err) { fail(err); }
 };
 
-/* ============ تنظيف القديم ============ */
-async function autoCleanup() {
-  const ups = {}, limit = CLEANUP_DAYS * 864e5;
-  let count = 0;
-  for (const [id, m] of Object.entries(data.matches)) {
-    const d = new Date(m.time);
-    if (!isNaN(d) && Date.now() - d > limit) {
-      ups[`matches/${id}`] = null; ups[`streams/${id}`] = null; ups[`requests/${id}`] = null;
-      count++;
-    }
-  }
-  if (count) { await update(ref(db), ups); toast(`تم حذف ${count} مباراة قديمة بنجاح 🧹`); }
-  else toast("قاعدة البيانات نظيفة ولا توجد مباريات أقدم من " + CLEANUP_DAYS + " أيام");
-}
-
-/* ============ عرض القوائم ============ */
+/* ============ عرض ============ */
 function render() {
-  const ms = Object.values(data.matches);
+  const flat = flattenMatches();
   $("#stats").innerHTML = [
-    ["إجمالي المباريات", ms.length],
-    ["مباشر الآن", ms.filter(x => x.status === "live").length],
+    ["إجمالي المباريات", flat.length],
+    ["مباشر الآن", flat.filter(x => x.m.status === "live").length],
     ["طلبات البث", Object.keys(data.requests).length],
     ["القنوات", Object.keys(data.channels).length],
     ["المستخدمين", Object.keys(data.users).length]
   ].map(([t, n]) => `<div><b>${n}</b>${t}</div>`).join("");
 
-  let rows = [];
+  let html = "";
   if (tab === "matches") {
-    const order = { live:0, soon:1, done:2 };
-    rows = Object.entries(data.matches)
-      .sort(([,a],[,b]) => (order[a.status]??1) - (order[b.status]??1) || String(a.time).localeCompare(String(b.time)))
-      .map(([id, m]) => {
-        const srvs = getServers(id);
-        return `<div class="row">
-          <div class="meta"><span>🏆 ${esc(m.league)}</span>
-            <span style="display:flex;gap:4px">
-              ${!srvs.length && m.status !== "done" ? `<span class="nosrv">بدون سيرفر</span>` : ""}
-              <span class="${m.status==="live"?"live":""}">${STATUS[m.status]||""}</span>
-            </span>
+    // تجميع حسب التاريخ
+    const byDate = {};
+    for (const { date, id, m } of flat) {
+      if (!byDate[date]) byDate[date] = [];
+      byDate[date].push({ id, m });
+    }
+    // ترتيب التواريخ تنازلياً
+    const dates = Object.keys(byDate).sort().reverse();
+
+    if (!dates.length) {
+      html = `<p class="row" style="text-align:center;color:var(--mute)">لا توجد مباريات حالياً. اضغط "جلب المباشر + اليوم + الغد"</p>`;
+    } else {
+      for (const date of dates) {
+        const dayMatches = byDate[date].sort((a, b) => {
+          const order = { live:0, soon:1, done:2 };
+          return (order[a.m.status] ?? 1) - (order[b.m.status] ?? 1)
+            || String(a.m.time).localeCompare(String(b.m.time));
+        });
+
+        html += `<div class="day-group">
+          <div class="day-title">
+            <span>📅 ${esc(formatDateAr(date))} <small style="opacity:.6">(${date})</small></span>
+            <span class="cnt">${dayMatches.length} مباراة</span>
           </div>
-          <div class="board">
-            <span>${logo(m.home, m.homeLogo)}${esc(m.home)}</span>
-            <span class="score"><bdi>${esc(m.score || "VS")}</bdi></span>
-            <span>${logo(m.away, m.awayLogo)}${esc(m.away)}</span>
-          </div>
-          <div class="meta"><span>📅 ${esc(new Date(m.time).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}))}</span><span>📡 ${srvs.length} سيرفر</span></div>
-          <div class="acts">
-            <button class="main sm" data-edit="${id}">✏️ تعديل والسيرفرات</button>
-            <button class="danger sm" data-del="${id}">🗑️ حذف</button>
-          </div>
-        </div>`;
-      });
+          <div class="grid-wrapper">
+        `;
+
+        for (const { id, m } of dayMatches) {
+          const srvs = getServers(id);
+          html += `<div class="row">
+            <div class="meta">
+              <span>🏆 ${esc(m.league)}</span>
+              <span style="display:flex;gap:4px">
+                ${!srvs.length && m.status !== "done" ? `<span class="nosrv">بدون سيرفر</span>` : ""}
+                <span class="${m.status==="live"?"live":""}">${STATUS[m.status]||""}</span>
+              </span>
+            </div>
+            <div class="board">
+              <span>${logo(m.home, m.homeLogo)}${esc(m.home)}</span>
+              <span class="score"><bdi>${esc(m.score || "VS")}</bdi></span>
+              <span>${logo(m.away, m.awayLogo)}${esc(m.away)}</span>
+            </div>
+            <div class="meta">
+              <span>🕐 ${m.time ? esc(new Date(m.time).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})) : "—"}</span>
+              <span>📡 ${srvs.length} سيرفر</span>
+            </div>
+            <div class="acts">
+              <button class="main sm" data-edit="${id}" data-date="${date}">✏️ تعديل</button>
+              <button class="danger sm" data-del="${id}" data-date="${date}">🗑️ حذف</button>
+            </div>
+          </div>`;
+        }
+        html += `</div></div>`;
+      }
+    }
   } else if (tab === "requests") {
-    rows = Object.entries(data.requests).map(([id, r]) =>
+    html = Object.entries(data.requests).map(([id, r]) =>
       `<div class="row">
-        <h3 style="margin:0 0 6px;color:#ff9b42">🚨 مباراة بدون سيرفر بث</h3>
+        <h3 style="margin:0 0 6px;color:#ff9b42">🚨 طلب بث</h3>
         <b>${esc(r.title || id)}</b>
         <div class="meta" style="margin-top:6px"><span>${esc(r.league||"")}</span><span>${esc(r.time||"")}</span></div>
         <div class="acts">
-          <button class="main sm" data-fix="${id}">➕ إضافة رابط بث</button>
           <button class="danger sm" data-delreq="${id}">إزالة التنبيه</button>
         </div>
-      </div>`);
+      </div>`).join("") || `<p class="row" style="text-align:center;color:var(--mute)">لا توجد طلبات</p>`;
   } else if (tab === "channels") {
-    rows = Object.entries(data.channels).map(([id, c]) =>
+    html = Object.entries(data.channels).map(([id, c]) =>
       `<div class="row"><b>📺 ${esc(c.name)}</b>
         <div class="acts"><button class="main sm" data-edit="${id}">✏️ تعديل</button><button class="danger sm" data-del="${id}">🗑️ حذف</button></div>
-      </div>`);
+      </div>`).join("") || `<p class="row" style="text-align:center;color:var(--mute)">لا توجد قنوات</p>`;
   } else if (tab === "users") {
-    rows = Object.entries(data.users).map(([id, u]) =>
+    html = Object.entries(data.users).map(([id, u]) =>
       `<div class="row"><b>${esc(u.name)}</b><div class="meta">${esc(u.email)}</div>
-        <div class="acts"><button class="sm ${data.blocked[id]?"main":"danger"}" data-block="${id}">${data.blocked[id]?"فك الحظر":"حظر المستخدم"}</button></div>
-      </div>`);
+        <div class="acts"><button class="sm ${data.blocked[id]?"main":"danger"}" data-block="${id}">${data.blocked[id]?"فك الحظر":"حظر"}</button></div>
+      </div>`).join("") || `<p class="row" style="text-align:center;color:var(--mute)">لا يوجد مستخدمون</p>`;
   }
-  $("#list").innerHTML = rows.join("") || (tab === "settings" ? "" : `<p class="row" style="text-align:center;color:var(--mute)">لا يوجد محتوى في هذا القسم حالياً.</p>`);
+
+  $("#list").innerHTML = html;
 }
 
 /* ============ معالج الأزرار ============ */
@@ -583,28 +821,51 @@ document.onclick = async e => {
     else if (d.act === "fetchAPI") {
       b.disabled = true; b.textContent = "⏳ جاري الجلب...";
       try { await fetchAndStoreAll(); }
-      finally { b.disabled = false; b.textContent = "🔄 جلب المباريات الآن"; }
+      finally { b.disabled = false; b.textContent = "🔄 جلب المباشر + اليوم + الغد"; }
     }
-    else if (d.act === "toggleAuto") {
-      if (autoFetchEnabled) { stopAutoFetch(); toast("تم إيقاف التحديث التلقائي"); }
-      else { startAutoFetch(); toast("تم تشغيل التحديث التلقائي (كل 5 دقائق)"); }
+    else if (d.act === "toggleRefresh") {
+      if (liveRefreshEnabled) stopLiveRefresh(); else startLiveRefresh();
       renderForm();
     }
+    else if (d.act === "deleteAll") await deleteAllMatches();
     else if (d.edit) {
-      const srvs = getServers(d.edit);
-      renderForm({ ...data[tab][d.edit], servers: srvs }, d.edit);
+      const id = d.edit, dateKey = d.date;
+      const dayObj = data.matches[dateKey] || {};
+      const match = dayObj[id];
+      if (!match) return;
+      const srvs = getServers(id);
+      renderForm({ ...match, servers: srvs }, id, dateKey);
       scrollTo({ top:0, behavior:"smooth" });
     }
-    else if (d.fix) {
-      tab = "matches"; drawTabs();
-      renderForm({ ...data.matches[d.fix], servers: getServers(d.fix) }, d.fix);
-      scrollTo({ top:0, behavior:"smooth" });
+    else if (d.delreq) { await remove(ref(db, `requests/${d.delreq}`)); toast("تمت الإزالة"); }
+    else if (d.del) {
+      if (!confirm("تأكيد الحذف؟")) return;
+      const id = d.del, dateKey = d.date;
+      const updates = { [`streams/${id}`]: null, [`requests/${id}`]: null };
+      if (dateKey) updates[`matches/${dateKey}/${id}`] = null;
+      else {
+        // لو مش عارف التاريخ، ابحث في كل المجلدات
+        for (const [dt, day] of Object.entries(data.matches||{})) {
+          if (day && day[id]) updates[`matches/${dt}/${id}`] = null;
+        }
+      }
+      await update(ref(db), updates);
+      toast("تم الحذف");
     }
-    else if (d.delreq) { await remove(ref(db, `requests/${d.delreq}`)); toast("تمت إزالة التنبيه"); }
-    else if (d.del && confirm("تأكيد الحذف؟")) await update(ref(db), { [`${tab}/${d.del}`]:null, [`streams/${d.del}`]:null, [`requests/${d.del}`]:null });
-    else if (d.block) data.blocked[d.block] ? await remove(ref(db,"blocked/"+d.block)) : await set(ref(db,"blocked/"+d.block), true);
+    else if (d.block) {
+      data.blocked[d.block]
+        ? await remove(ref(db,"blocked/"+d.block))
+        : await set(ref(db,"blocked/"+d.block), true);
+    }
   } catch (err) { fail(err); }
 };
+
+/* ============ CSS إضافي للمجموعات ============ */
+const extraStyle = document.createElement("style");
+extraStyle.textContent = `
+  .grid-wrapper{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+`;
+document.head.appendChild(extraStyle);
 
 /* ============ التشغيل ============ */
 if (sessionStorage.getItem("kpAdmin")) enter();
