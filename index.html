@@ -275,7 +275,7 @@ body {
 /* ================================================================
    ⚠️ غيّر المفتاح ده بالمفتاح الجديد من لوحة RapidAPI
    ================================================================ */
-const RAPIDAPI_KEY = "PUT_YOUR_NEW_RAPIDAPI_KEY_HERE";
+const RAPIDAPI_KEY = "f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881";
 const RAPIDAPI_HOST = "football-live-streaming-api.p.rapidapi.com";
 
 /* ============ الحالة ============ */
@@ -306,8 +306,8 @@ async function rapidGet(endpoint, params = {}) {
     method: 'GET',
     headers: {
       'accept': 'application/json',
-      'x-rapidapi-host': football-live-streaming-api.p.rapidapi.com,
-      'x-rapidapi-key': f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881,
+      'x-rapidapi-host': "football-live-streaming-api.p.rapidapi.com",
+      'x-rapidapi-key': "f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881",
     },
   });
   if (!res.ok) {
