@@ -97,6 +97,13 @@ form#edit{margin-bottom:16px}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getDatabase, ref, onValue, get, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
+/* ================================================================
+   ⚠️ إعدادات RapidAPI — ضع مفتاحك الجديد هنا
+   ================================================================ */
+const RAPIDAPI_KEY  = "f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881";
+const RAPIDAPI_HOST = "football-live-streaming-api.p.rapidapi.com";
+
+/* ============ Firebase ============ */
 const app = initializeApp({
   apiKey: "AIzaSyBB_yZ_q7UAbM1-uaE-XoAy3g-tuyr14wo",
   authDomain: "ali1-2ac52.firebaseapp.com",
@@ -109,9 +116,13 @@ const db = getDatabase(app);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const CLEANUP_DAYS = 3;
+const AUTO_FETCH_INTERVAL = 5 * 60 * 1000; // 5 دقائق
 
 const data = { matches:{}, channels:{}, users:{}, blocked:{}, requests:{}, streams:{}, settings:{} };
 let tab = "matches", admin = false, editId = null, tt;
+let autoFetchTimer = null;
+let autoFetchEnabled = false;
+
 const STATUS = { live:"مباشر الآن", soon:"لم تبدأ", done:"انتهت" };
 const LANGS = { ar:"عربي", en:"إنجليزي", fr:"فرنسي", es:"إسباني", multi:"متعدد" };
 
@@ -143,6 +154,205 @@ function getServers(id) {
   return list;
 }
 
+/* ================================================================
+   RapidAPI — جلب المباريات
+   ================================================================ */
+async function rapidGet(endpoint, params = {}) {
+  const url = new URL(`https://${RAPIDAPI_HOST}${endpoint}`);
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+  });
+  const res = await fetch(url.toString(), {
+    method: "GET",
+    headers: {
+      "accept": "application/json",
+      "x-rapidapi-host": RAPIDAPI_HOST,
+      "x-rapidapi-key": RAPIDAPI_KEY,
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`RapidAPI ${res.status}: ${text.slice(0, 200)}`);
+  }
+  return res.json();
+}
+
+function extractMatches(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.matches)) return data.matches;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.result)) return data.result;
+  return [];
+}
+
+/* تحويل مباراة API → صيغة Firebase */
+function mapAPIMatchToFirebase(m, fallbackStatus) {
+  // الحالة: live / soon / done
+  let status = fallbackStatus || "soon";
+  if (m.status === "live" || m.status === "inplay" || m.is_live) status = "live";
+  else if (m.status === "finished" || m.status === "ft" || m.status === "ended") status = "done";
+
+  // الوقت: Unix timestamp → datetime-local (YYYY-MM-DDTHH:MM)
+  let timeStr = "";
+  if (m.match_time || m.time || m.timestamp) {
+    const ts = Number(m.match_time || m.time || m.timestamp);
+    if (!isNaN(ts)) {
+      const d = new Date(ts * 1000);
+      const pad = n => String(n).padStart(2, "0");
+      timeStr = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+  }
+
+  // النتيجة
+  let score = "";
+  if (m.homeTeamScore !== undefined && m.awayTeamScore !== undefined) {
+    score = `${m.homeTeamScore} - ${m.awayTeamScore}`;
+  }
+
+  // السيرفرات — الـ API يعيد servers كمصفوفة
+  const rawServers = m.servers || m.streams || m.sources || [];
+  const servers = [];
+  if (Array.isArray(rawServers)) {
+    rawServers.forEach((s, i) => {
+      const url = s?.url || s?.link || s?.stream_url || "";
+      if (url && /^https?:\/\//.test(url)) {
+        servers.push({
+          name: s.name || `سيرفر ${i + 1}`,
+          lang: s.lang || "ar",
+          url: url
+        });
+      }
+    });
+  }
+
+  return {
+    home: m.home_team_name || m.home_name || "الفريق الأول",
+    away: m.away_team_name || m.away_name || "الفريق الثاني",
+    homeLogo: m.home_team_logo || m.home_logo || "",
+    awayLogo: m.away_team_logo || m.away_logo || "",
+    league: m.league_name || m.league || "دوري",
+    time: timeStr,
+    score: score,
+    status: status,
+    servers: servers
+  };
+}
+
+/* جلب الكل (مباشر + قادم + غد) وكتابة في Firebase */
+async function fetchAndStoreAll() {
+  toast("🔄 جاري جلب المباريات من API...");
+  const updates = {};
+  let total = 0;
+
+  // 1. المباشر
+  try {
+    const liveData = await rapidGet("/matches", { status: "live", page: 1 });
+    const liveMatches = extractMatches(liveData);
+    for (const m of liveMatches) {
+      const id = push(ref(db, "matches")).key;
+      const fb = mapAPIMatchToFirebase(m, "live");
+      const { servers, ...matchData } = fb;
+      updates[`matches/${id}`] = matchData;
+      if (servers.length) {
+        updates[`streams/${id}`] = { url: servers[0].url, servers };
+      }
+      total++;
+    }
+  } catch (e) {
+    console.warn("فشل جلب المباشر:", e);
+  }
+
+  // 2. القادم
+  try {
+    const soonData = await rapidGet("/matches", { status: "vs", page: 1 });
+    const soonMatches = extractMatches(soonData);
+    for (const m of soonMatches) {
+      const id = push(ref(db, "matches")).key;
+      const fb = mapAPIMatchToFirebase(m, "soon");
+      const { servers, ...matchData } = fb;
+      updates[`matches/${id}`] = matchData;
+      if (servers.length) {
+        updates[`streams/${id}`] = { url: servers[0].url, servers };
+      }
+      total++;
+    }
+  } catch (e) {
+    console.warn("فشل جلب القادم:", e);
+  }
+
+  // 3. الغد
+  try {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pad = n => String(n).padStart(2, "0");
+    const dateStr = `${pad(tomorrow.getDate())}${pad(tomorrow.getMonth()+1)}${tomorrow.getFullYear()}`;
+
+    const tomorrowData = await rapidGet("/matches", { date: dateStr, page: 1 });
+    const tomorrowMatches = extractMatches(tomorrowData);
+    for (const m of tomorrowMatches) {
+      const id = push(ref(db, "matches")).key;
+      const fb = mapAPIMatchToFirebase(m, "soon");
+      const { servers, ...matchData } = fb;
+      updates[`matches/${id}`] = matchData;
+      if (servers.length) {
+        updates[`streams/${id}`] = { url: servers[0].url, servers };
+      }
+      total++;
+    }
+  } catch (e) {
+    console.warn("فشل جلب الغد:", e);
+  }
+
+  if (total === 0) {
+    toast("⚠️ لم يتم جلب أي مباريات — تحقق من الاشتراك أو المفتاح", true);
+    return 0;
+  }
+
+  await update(ref(db), updates);
+  toast(`✅ تم جلب ${total} مباراة وحفظها في Firebase`);
+  return total;
+}
+
+/* تحديث تلقائي */
+function startAutoFetch() {
+  if (autoFetchTimer) return;
+  autoFetchEnabled = true;
+  autoFetchTimer = setInterval(async () => {
+    if (!admin) return;
+    try {
+      // فقط المباشر — عشان نخفف الطلبات
+      const liveData = await rapidGet("/matches", { status: "live", page: 1 });
+      const liveMatches = extractMatches(liveData);
+      if (liveMatches.length) {
+        const updates = {};
+        for (const m of liveMatches) {
+          // نبحث عن مباراة موجودة بنفس الفرق
+          const existing = Object.entries(data.matches).find(([, x]) =>
+            x.home === m.home_team_name && x.away === m.away_team_name
+          );
+          if (existing) {
+            // تحديث النتيجة والحالة فقط
+            const [id, old] = existing;
+            let score = old.score;
+            if (m.homeTeamScore !== undefined && m.awayTeamScore !== undefined) {
+              score = `${m.homeTeamScore} - ${m.awayTeamScore}`;
+            }
+            updates[`matches/${id}/score`] = score;
+            updates[`matches/${id}/status`] = "live";
+          }
+        }
+        if (Object.keys(updates).length) await update(ref(db), updates);
+      }
+    } catch (e) { console.warn("autoFetch:", e); }
+  }, AUTO_FETCH_INTERVAL);
+}
+
+function stopAutoFetch() {
+  if (autoFetchTimer) { clearInterval(autoFetchTimer); autoFetchTimer = null; }
+  autoFetchEnabled = false;
+}
+
+/* ============ الدخول ============ */
 function enter() {
   admin = true;
   $("#login").hidden = true;
@@ -154,15 +364,22 @@ function enter() {
   drawTabs();
 }
 
-$("#authBtn").onclick = () => { sessionStorage.removeItem("kpAdmin"); location.reload(); };
+$("#authBtn").onclick = () => {
+  stopAutoFetch();
+  sessionStorage.removeItem("kpAdmin");
+  location.reload();
+};
+
 $("#login").onsubmit = e => {
   e.preventDefault();
   const f = e.target;
-  if (f.email.value.trim() !== "admin" || f.pass.value !== "123") return toast("اسم المستخدم أو كلمة السر غير صحيحة", true);
+  if (f.email.value.trim() !== "admin" || f.pass.value !== "123")
+    return toast("اسم المستخدم أو كلمة السر غير صحيحة", true);
   sessionStorage.setItem("kpAdmin", "1");
   enter();
 };
 
+/* ============ التبويبات ============ */
 function drawTabs() {
   const rc = Object.keys(data.requests).length;
   const t = {
@@ -172,10 +389,13 @@ function drawTabs() {
     users: "👥 المستخدمين",
     settings: "⚙️ الخلفية والإعلان"
   };
-  $("#tabs").innerHTML = Object.entries(t).map(([k, v]) => `<button data-tab="${k}" class="${k===tab?"on":""}">${v}</button>`).join("");
+  $("#tabs").innerHTML = Object.entries(t).map(([k, v]) =>
+    `<button data-tab="${k}" class="${k===tab?"on":""}">${v}</button>`
+  ).join("");
   if (!$("#edit").matches(":focus-within")) renderForm();
 }
 
+/* ============ نموذج الإضافة/التعديل ============ */
 function srvRowHTML(s = {}) {
   return `<div class="srv-row">
     <input class="srv-name" placeholder="اسم السيرفر (مثال: FHD 1)" value="${esc(s.name || "")}">
@@ -191,9 +411,23 @@ function renderForm(v = {}, id = null) {
   f.hidden = !admin || ["users","requests"].includes(tab);
   if (f.hidden) return;
   const i = (l, n, a = "", c = "") => `<label class="${c}"><span>${l}</span><input name="${n}" value="${esc(v[n])}" ${a}></label>`;
+
   if (tab === "matches") {
     const srvs = v.servers?.length ? v.servers : (v.url ? [{ name:"سيرفر 1", lang:"ar", url:v.url }] : [{ name:"سيرفر 1", lang:"ar", url:"" }]);
-    f.innerHTML = `<h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل المباراة والسيرفرات" : "➕ إضافة مباراة جديدة"}</h3>
+    f.innerHTML = `
+      <h3 style="margin:0 0 12px;color:var(--gold)">${id ? "✏️ تعديل المباراة والسيرفرات" : "➕ إضافة مباراة جديدة"}</h3>
+
+      <!-- زر جلب من API -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;
+                  padding:12px;background:rgba(255,201,60,.06);border:1px dashed var(--gold);border-radius:12px">
+        <b style="color:var(--gold);font-size:.9rem">🤖 جلب تلقائي من RapidAPI:</b>
+        <button type="button" class="gold sm" data-act="fetchAPI">🔄 جلب المباريات الآن</button>
+        <button type="button" class="sm" data-act="toggleAuto">${autoFetchEnabled ? "⏹️ إيقاف التحديث التلقائي" : "▶️ تشغيل التحديث التلقائي"}</button>
+        <span style="font-size:.75rem;color:var(--mute);flex-basis:100%">
+          يجلب المباشر + القادم + الغد ويكتبها في Firebase. التحديث التلقائي كل 5 دقائق.
+        </span>
+      </div>
+
       <div class="fg">
         ${i("الفريق الأول","home","required")} ${i("الفريق الثاني","away","required")}
         ${i("البطولة","league","required")} ${i("الموعد","time",'type="datetime-local" required')}
@@ -229,6 +463,7 @@ function renderForm(v = {}, id = null) {
   }
 }
 
+/* ============ حفظ النموذج ============ */
 $("#edit").onsubmit = async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -258,6 +493,7 @@ $("#edit").onsubmit = async e => {
   } catch (err) { fail(err); }
 };
 
+/* ============ تنظيف القديم ============ */
 async function autoCleanup() {
   const ups = {}, limit = CLEANUP_DAYS * 864e5;
   let count = 0;
@@ -272,6 +508,7 @@ async function autoCleanup() {
   else toast("قاعدة البيانات نظيفة ولا توجد مباريات أقدم من " + CLEANUP_DAYS + " أيام");
 }
 
+/* ============ عرض القوائم ============ */
 function render() {
   const ms = Object.values(data.matches);
   $("#stats").innerHTML = [
@@ -333,6 +570,7 @@ function render() {
   $("#list").innerHTML = rows.join("") || (tab === "settings" ? "" : `<p class="row" style="text-align:center;color:var(--mute)">لا يوجد محتوى في هذا القسم حالياً.</p>`);
 }
 
+/* ============ معالج الأزرار ============ */
 document.onclick = async e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
@@ -342,6 +580,16 @@ document.onclick = async e => {
     else if (d.act === "addSrv") $("#srvInputs").insertAdjacentHTML("beforeend", srvRowHTML());
     else if (d.act === "rmSrv") b.closest(".srv-row")?.remove();
     else if (d.act === "cleanNow") await autoCleanup();
+    else if (d.act === "fetchAPI") {
+      b.disabled = true; b.textContent = "⏳ جاري الجلب...";
+      try { await fetchAndStoreAll(); }
+      finally { b.disabled = false; b.textContent = "🔄 جلب المباريات الآن"; }
+    }
+    else if (d.act === "toggleAuto") {
+      if (autoFetchEnabled) { stopAutoFetch(); toast("تم إيقاف التحديث التلقائي"); }
+      else { startAutoFetch(); toast("تم تشغيل التحديث التلقائي (كل 5 دقائق)"); }
+      renderForm();
+    }
     else if (d.edit) {
       const srvs = getServers(d.edit);
       renderForm({ ...data[tab][d.edit], servers: srvs }, d.edit);
@@ -358,9 +606,9 @@ document.onclick = async e => {
   } catch (err) { fail(err); }
 };
 
+/* ============ التشغيل ============ */
 if (sessionStorage.getItem("kpAdmin")) enter();
 else $("#login").hidden = false;
 </script>
 </body>
 </html>
-
