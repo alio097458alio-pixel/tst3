@@ -1,8 +1,16 @@
 // مزامنة ذكية: تعمل كل دقيقة، وتطلب الـ API فقط عند الحاجة
 const HOST = 'football-live-streaming-api.p.rapidapi.com';
 const MIN = 60000;
+const CONFIG = {
+  RAPIDAPI_KEY: 'f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881',
+  DB_URL: 'https://ali1-2ac52-default-rtdb.firebaseio.com',
+  LIVE_MINUTES: 8,
+  IDLE_MINUTES: 60,
+  DAILY_LIMIT: 90,
+  KEEP_HOURS: 24
+};
 export default {
-  async scheduled(e, env, ctx) { ctx.waitUntil(sync(env)); }
+  async scheduled(e, env, ctx) { ctx.waitUntil(sync({ ...CONFIG, ...env })); }
 };
 
 async function db(env, path, method = 'GET', body) {
