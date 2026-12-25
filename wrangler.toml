@@ -1,0 +1,11 @@
+name = "koora-sync"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+[triggers]
+crons = ["* * * * *"]
+[vars]
+DB_URL = "https://ali1-2ac52-default-rtdb.firebaseio.com"
+LIVE_MINUTES = "8"
+IDLE_MINUTES = "60"
+DAILY_LIMIT = "90"
+KEEP_HOURS = "24"
