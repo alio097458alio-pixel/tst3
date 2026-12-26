@@ -56,7 +56,7 @@ async function sync(env) {
 
   if (now - (meta.last || 0) >= every && used < Number(env.DAILY_LIMIT)) {
     await db(env, '/meta', 'PATCH', { last: now, day, used: used + 1 });
-    const r = await fetch(`https://${HOST}/matches?page=1`,
+    const r = await fetch(`https://${HOST}/matches?popular=true&page=1`,
       { headers: { 'x-rapidapi-key': env.RAPIDAPI_KEY, 'x-rapidapi-host': HOST } });
     if (r.ok) {
       const j = await r.json();
